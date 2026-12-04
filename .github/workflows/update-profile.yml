@@ -6,7 +6,7 @@ on:
       - '.github/workflows/update-profile.yml'
       - 'scripts/**'
   schedule:
-    - cron: '17 0 * * *'
+    - cron: '7 15 * * *'  # 00:07 KST — launch countdown flips right after midnight
   workflow_dispatch:
 permissions:
   contents: write

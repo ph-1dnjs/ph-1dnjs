@@ -265,7 +265,7 @@ def ticker(y, width, text, height=30, speed=18):
             f'<style>@keyframes mq{y}{{to{{transform:translateX(-{n(unit_w)}px)}}}}</style></g>')
 
 
-def code(tokens, x, y, size=10, anchor='start'):
+def code(tokens, x, y, size=10, anchor='start', color=INK):
     """One line of 'syntax highlighted' monochrome code.
 
     tokens: list of (text, opacity) or (text, opacity, weight).
@@ -275,5 +275,5 @@ def code(tokens, x, y, size=10, anchor='start'):
         text, opacity = token[0], token[1]
         weight = token[2] if len(token) > 2 else 400
         spans.append(f'<tspan fill-opacity="{opacity}" font-weight="{weight}">{esc(text)}</tspan>')
-    return (f'<text x="{n(x)}" y="{n(y)}" font-size="{size}" fill="{INK}" text-anchor="{anchor}" '
+    return (f'<text x="{n(x)}" y="{n(y)}" font-size="{size}" fill="{color}" text-anchor="{anchor}" '
             f'font-family="{MONO}" xml:space="preserve">{"".join(spans)}</text>')
