@@ -279,7 +279,7 @@ def inuna(app, screens, launch, today, store_label):
     """Featured-release poster: brand-colored title, features with live icons, phone carousel."""
     W, H = 800, 624
     dday, status, live = launch_status(launch, today)
-    body = [_brand_defs(), header(W, '01', 'FEATURED RELEASE', f'IOS · {status}')]
+    body = [_brand_defs(), header(W, '01.1', 'INUNA', f'IOS · {status}')]
     body.append(f'<rect x="28" y="43" width="{W - 56}" height="2" fill="url(#brand)"/>')
 
     body.append(typed(28, 74, '~/inuna $ ', 'git tag v1.0.0 && ship --prod', 10.5))
