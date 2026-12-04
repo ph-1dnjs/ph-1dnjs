@@ -239,17 +239,22 @@ BASE_CSS = '''
 '''
 
 
-def svg(width, height, label, body, css=''):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+def svg(width, height, label, body, css='', inset=(0, 0)):
+    """A poster card. `inset` adds transparent (left, right) margins around the card so a row of
+    cards can share gutters yet keep its outer edges flush with full-width cards."""
+    left, right = inset
+    total = width + left + right
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(total)}" height="{height}" viewBox="0 0 {n(total)} {height}" '
             f'role="img" aria-label="{esc(label)}"><style>{BASE_CSS}{css}</style>'
+            f'<svg x="{n(left)}" y="0" width="{n(width)}" height="{height}" viewBox="0 0 {n(width)} {height}">'
             f'<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="1.2" height="1.2" fill="{INK}" fill-opacity=".09"/></pattern></defs>'
-            f'<rect width="{width}" height="{height}" rx="6" fill="{BG}"/>'
-            f'<rect width="{width}" height="{height}" rx="6" fill="url(#dots)"/>'
+            f'<rect width="{n(width)}" height="{height}" rx="6" fill="{BG}"/>'
+            f'<rect width="{n(width)}" height="{height}" rx="6" fill="url(#dots)"/>'
             f'{body}'
-            f'<rect x="10.5" y="10.5" width="{width - 21}" height="{height - 21}" fill="none" stroke="{INK}" stroke-opacity=".18"/>'
-            f'<g class="scan" style="--h:{height + 60}px"><rect x="0" y="0" width="{width}" height="60" fill="{INK}" fill-opacity=".025"/>'
-            f'<rect x="0" y="59" width="{width}" height="1" fill="{INK}" fill-opacity=".12"/></g>'
-            f'</svg>')
+            f'<rect x="10.5" y="10.5" width="{n(width - 21)}" height="{height - 21}" fill="none" stroke="{INK}" stroke-opacity=".18"/>'
+            f'<g class="scan" style="--h:{height + 60}px"><rect x="0" y="0" width="{n(width)}" height="60" fill="{INK}" fill-opacity=".025"/>'
+            f'<rect x="0" y="59" width="{n(width)}" height="1" fill="{INK}" fill-opacity=".12"/></g>'
+            f'</svg></svg>')
 
 
 def ticker(y, width, text, height=30, speed=18):
@@ -258,9 +263,10 @@ def ticker(y, width, text, height=30, speed=18):
     unit_w = visual_len(unit) * 11
     reps = int(width / unit_w) + 2
     line = esc(unit * reps)
-    return (f'<g><rect x="10" y="{y}" width="{width - 20}" height="{height}" fill="{INK}"/>'
-            f'<clipPath id="tk{y}"><rect x="10" y="{y}" width="{width - 20}" height="{height}"/></clipPath>'
-            f'<g clip-path="url(#tk{y})"><text x="10" y="{y + height / 2 + 4}" font-size="11" font-weight="700" textLength="{n(unit_w * reps)}" lengthAdjust="spacing" '
+    # Same 20px side margin as every other full-width bar (CTA buttons, project buttons).
+    return (f'<g><rect x="20" y="{y}" width="{width - 40}" height="{height}" fill="{INK}"/>'
+            f'<clipPath id="tk{y}"><rect x="20" y="{y}" width="{width - 40}" height="{height}"/></clipPath>'
+            f'<g clip-path="url(#tk{y})"><text x="20" y="{y + height / 2 + 4}" font-size="11" font-weight="700" textLength="{n(unit_w * reps)}" lengthAdjust="spacing" '
             f'fill="{BG}" font-family="{MONO}" style="animation:mq{y} {speed}s linear infinite">{line}</text></g>'
             f'<style>@keyframes mq{y}{{to{{transform:translateX(-{n(unit_w)}px)}}}}</style></g>')
 

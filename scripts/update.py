@@ -90,53 +90,34 @@ def render_static():
     today = datetime.now(KST).date()
     screens = [f'data:image/jpeg;base64,{base64.b64encode(f.read_bytes()).decode()}'
                for f in sorted((ASSETS / 'inuna').glob('screen-*.jpg'))]
-    write('inuna.svg', posters.inuna(INUNA, screens, INUNA['launch'], today))
-    live = posters.launch_status(INUNA['launch'], today)[2]
-    write('inuna-cta.svg', posters.inuna_cta('apps.apple.com/kr/app/inuna', live))
-    (ASSETS / 'inuna-preview.svg').unlink(missing_ok=True)
+    write('inuna.svg', posters.inuna(INUNA, screens, INUNA['launch'], today, 'apps.apple.com/kr/app/inuna'))
+    for stale in ('inuna-preview.svg', 'inuna-cta.svg'):
+        (ASSETS / stale).unlink(missing_ok=True)
     write('footer.svg', posters.footer(FOOTER))
 
 
 def readme(featured, public_count, activity_value):
-    projects = '\n'.join(
-        f'<a href="{esc(r["html_url"])}"><img src="assets/project-{i}.svg" alt="{esc(r["name"])}" width="32%" /></a>'
+    """Every card is its own paragraph, so GitHub puts the same 16px gap between all of them.
+
+    The project cards sit on one line with no whitespace between the links: each image is
+    exactly 1/N wide and carries its own transparent gutter, so the row's outer edges line up
+    with the full-width cards above and below.
+    """
+    share = f'{100 / max(len(featured), 1):.2f}'.rstrip('0').rstrip('.')
+    projects = ''.join(
+        f'<a href="{esc(r["html_url"])}"><img src="assets/project-{i}.svg" alt="{esc(r["name"])}: '
+        f'{esc(r.get("description") or "")}" width="{share}%" /></a>'
         for i, r in enumerate(featured, 1)) or '표시할 공개 프로젝트가 없습니다.'
-    features = '<br />\n'.join(f'<b>{i:02d} {esc(t)}</b> — {esc(d)}' for i, (t, d) in enumerate(INUNA['features'], 1))
-    return f'''<div align="center">
-
-<img src="assets/hero.svg" alt="Hi, I'm Una. {TAGLINE}" width="100%" />
-
-<br /><br />
-
-<a href="{INUNA['url']}"><img src="assets/inuna.svg" alt="Inuna — {INUNA['summary']}" width="100%" /></a>
-<a href="{INUNA['url']}"><img src="assets/inuna-cta.svg" alt="App Store에서 Inuna 보기" width="100%" /></a>
-
-<details>
-<summary><code>&gt; inuna --features</code> · 핵심 기능 펼쳐보기</summary>
-<br />
-
-{features}
-
-</details>
-
-<br /><br />
-
-{projects}
-
-<br /><br />
-
-<img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />
-
-<br /><br />
-
-<img src="assets/activity.svg" alt="공개 저장소 {public_count}개, 최근 1년간 활동 {activity_value}건" width="100%" />
-
-<br /><br />
-
-<img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />
-
-</div>
-'''
+    features = ' / '.join(f'{t}: {d}' for t, d in INUNA['features'])
+    cards = [
+        f'<img src="assets/hero.svg" alt="Hi, I\'m Una. {TAGLINE}" width="100%" />',
+        f'<a href="{INUNA["url"]}"><img src="assets/inuna.svg" alt="Inuna (App Store) — {esc(INUNA["summary"])} {esc(features)}" width="100%" /></a>',
+        projects,
+        '<img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />',
+        f'<img src="assets/activity.svg" alt="공개 저장소 {public_count}개, 최근 1년간 활동 {activity_value}건" width="100%" />',
+        '<img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />',
+    ]
+    return '<div align="center">\n\n' + '\n\n'.join(cards) + '\n\n</div>\n'
 
 
 def main():

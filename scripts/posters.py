@@ -12,10 +12,12 @@ from pixel import (BG, INK, arrow, code, fill_path, mono_lines, n, pixel_text, s
 KW, PUN, VAL, COM = 1, .45, .85, .5
 
 
-def header(width, left, right, y=34):
+def header(width, section, title, right, y=34):
+    """Shared card header: `✦ 02 / TITLE` on the left, meta on the right, rule underneath."""
+    left = f'✦ {section} / {title}'
     return (mono_lines([left], 28, y, 9.5, 0, INK, .9, weight=700)
             + mono_lines([right], width - 28, y, 9.5, 0, INK, .55, 'end')
-            + f'<rect x="28" y="{y + 9}" width="{width - 56}" height="1" fill="{INK}" fill-opacity=".25"/>')
+            + f'<rect x="28" y="{y + 9}" width="{n(width - 56)}" height="1" fill="{INK}" fill-opacity=".25"/>')
 
 
 def typed(x, y, prompt, command, size=10.5, delay=0, chars_per_sec=14):
@@ -42,7 +44,7 @@ TYPE_CSS = '''
 def hero(name, tagline_ko, ticker_text):
     W, H = 800, 440
     X0 = 58  # content starts right of the line-number gutter
-    body = [header(W, '✦ README.MD / VOL.' + datetime.now(timezone.utc).strftime('%y'), 'GITHUB.COM/PH-1DNJS', 34)]
+    body = [header(W, '00', 'README.MD', 'GITHUB.COM/PH-1DNJS · VOL.' + datetime.now(timezone.utc).strftime('%y'))]
 
     # Editor gutter with line numbers + a "current line" marker that hops down.
     for i in range(18):
@@ -50,9 +52,9 @@ def hero(name, tagline_ko, ticker_text):
     body.append(f'<rect class="cur" x="44" y="61" width="2" height="12" fill="{INK}"/>')
 
     body.append(typed(X0, 70, '~/una $ ', 'whoami --verbose'))
-    body.append(code([('/** ', COM), ('A frontend engineer who turns ideas into real things', COM)], X0, 90, 9.5))
-    body.append(code([(' *  ', COM), ('and ships them to the world. create / build / improve.', COM), (' */', COM)], X0, 104, 9.5))
-    body.append(code([('// ', COM), (tagline_ko, .9)], X0, 124, 11))
+    body.append(code([('/** ', COM), ('A frontend engineer who turns ideas into real things', COM)], X0, 86, 9.5))
+    body.append(code([(' *  ', COM), ('and ships them to the world. create / build / improve.', COM), (' */', COM)], X0, 102, 9.5))
+    body.append(code([('// ', COM), (tagline_ko, .9)], X0, 118, 10.5))
 
     # Title with a glitch layer that only fires for a split second each cycle.
     title = f"I'M {name}"
@@ -63,7 +65,7 @@ def hero(name, tagline_ko, ticker_text):
 
     body.append(code([('const ', KW, 700), ('una', VAL), (' = { ', PUN), ('role', VAL), (': ', PUN), ('"frontend"', KW),
                       (', ', PUN), ('loves', VAL), (': [', PUN), ('"interaction"', KW), (', ', PUN), ('"ux"', KW),
-                      ('], ', PUN), ('status', VAL), (': ', PUN), ('"shipping"', KW), (' };', PUN)], X0, 336, 10))
+                      ('], ', PUN), ('status', VAL), (': ', PUN), ('"shipping"', KW), (' };', PUN)], X0, 342, 10))
 
     # Right: pixel X that ripples outward from a spinning diamond star.
     cx, cy, cell, size = 650, 198, 17, 11
@@ -87,10 +89,10 @@ def hero(name, tagline_ko, ticker_text):
     body.append(arrow(570, 60, 760, extra=' class="nudge"'))
 
     # Status bar, like the bottom of an editor.
-    body.append(code([('● ', KW), ('main', VAL, 700), ('   ✓ build passing   ', COM), ('UTF-8   TSX   LF', COM)], X0, 362, 9))
+    body.append(code([('● ', KW), ('main', VAL, 700), ('   ✓ build passing   ', COM), ('UTF-8   TSX   LF', COM)], X0, 366, 9))
     fw = text_width('FRONTEND ENGINEER', 1.6)
-    body.append(''.join(f'<rect x="{n(W - 28 - fw - 46 + i * 9)}" y="353" width="6" height="11.2" fill="{INK}"/>' for i in range(4)))
-    body.append(pixel_text('FRONTEND ENGINEER', W - 28, 353, 1.6, anchor='end'))
+    body.append(''.join(f'<rect x="{n(W - 28 - fw - 46 + i * 9)}" y="356" width="6" height="11.2" fill="{INK}"/>' for i in range(4)))
+    body.append(pixel_text('FRONTEND ENGINEER', W - 28, 356, 1.6, anchor='end'))
     body.append(ticker(388, W, ticker_text))
 
     css = TYPE_CSS + '''
@@ -172,24 +174,38 @@ PROJECT_CSS = '''
 '''
 
 
+ROW_GAP = 12  # px between cards in the project row (in 800px-wide card units)
+
+
+def row_inset(index, total):
+    """Transparent margins so `total` cards at 1/total width each sit flush with full-width cards."""
+    per = ROW_GAP * (total - 1) / total
+    left = (index - 1) * ROW_GAP / total
+    return left, per - left
+
+
 def project(repo, index, total):
-    W, H = 260, 460
+    total = max(total, 1)
+    H = 460
+    W = round(800 / total - ROW_GAP * (total - 1) / total, 2)  # visible card width
     name = repo['name']
     pushed = repo.get('pushed_at') or ''
     try:
         age = (datetime.now(timezone.utc) - datetime.fromisoformat(pushed.replace('Z', '+00:00'))).days
     except ValueError:
         age = 999
-    body = [header(W, f'{name.upper()}/', f'{index:02d} / {total:02d}', 32)]
+    body = [header(W, f'02.{index}', name.upper(), f'{index}/{total}')]
     desc = repo.get('description') or 'A new experiment in progress.'
-    for i, line in enumerate(wrap(desc, 19, 3)):
+    # Width budget: card padding (2 x 28) + the 3-char `// ` prefix + a little slack for CJK fallback fonts.
+    for i, line in enumerate(wrap(desc, (W - 56 - 3 * 5.7 - 10) / 9.5, 3)):
         body.append(code([('// ' if i == 0 else '   ', COM), (line, .75)], 28, 62 + i * 13.5, 9.5))
 
-    body.append(MOTIFS[(index - 1) % len(MOTIFS)](30, 112, 200, 150))
+    body.append(MOTIFS[(index - 1) % len(MOTIFS)]((W - 200) / 2, 112, 200, 150))
 
-    px = min(5.5, 204 / max(text_width(name, 1), 1))
-    body.append(pixel_text(name, 28, 280, px, 'outline'))
-    ny = 280 + 7 * px + 22
+    # Name is vertically centered in a fixed band so the rows below align across cards.
+    px = min(5.5, (W - 56) / max(text_width(name, 1), 1))
+    body.append(pixel_text(name, 28, 300 - 3.5 * px, px, 'outline'))
+    ny = 346
     lang = repo.get('language') or 'Mixed'
     stars, forks = repo.get('stargazers_count', 0), repo.get('forks_count', 0)
     body.append(code([('{ ', PUN), ('lang', VAL), (': ', PUN), (f'"{lang}"', KW, 700), (',', PUN)], 28, ny, 9.5))
@@ -199,12 +215,12 @@ def project(repo, index, total):
     # Freshness meter: full when pushed today, empty after ~90 days.
     fresh = max(.04, 1 - min(age, 90) / 90)
     by = ny + 40
-    body.append(f'<rect x="28" y="{n(by)}" width="{W - 56}" height="8" fill="none" stroke="{INK}" stroke-opacity=".45"/>')
+    body.append(f'<rect x="28" y="{n(by)}" width="{n(W - 56)}" height="8" fill="none" stroke="{INK}" stroke-opacity=".45"/>')
     body.append(f'<rect class="fresh" x="30" y="{n(by + 2)}" width="{n((W - 60) * fresh)}" height="4" fill="{INK}"/>')
-    body.append(f'<rect x="20" y="{H - 46}" width="{W - 40}" height="24" fill="{INK}"/>')
+    body.append(f'<rect x="20" y="{H - 46}" width="{n(W - 40)}" height="24" fill="{INK}"/>')
     body.append(mono_lines([f'$ cd {name}'], 28, H - 30, 9.5, 0, BG, 1, weight=700))
     body.append(f'<g class="go">{arrow(W - 70, H - 34, W - 34, BG, 2)}</g>')
-    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS)
+    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total))
 
 
 # ─────────────────────────────────────────── INUNA ──
@@ -229,11 +245,11 @@ def launch_status(launch, today):
     return f'D+{days}', 'NOW LIVE ON IOS', True
 
 
-def inuna(app, screens, launch, today):
+def inuna(app, screens, launch, today, store_label):
     """Featured-release poster: brand-colored title, features with live icons, phone carousel."""
-    W, H = 800, 560
+    W, H = 800, 624
     dday, status, live = launch_status(launch, today)
-    body = [_brand_defs(), header(W, '✦ FEATURED RELEASE / IOS', f'{status} · {dday}', 34)]
+    body = [_brand_defs(), header(W, '01', 'FEATURED RELEASE', f'IOS · {status}')]
     body.append(f'<rect x="28" y="43" width="{W - 56}" height="2" fill="url(#brand)"/>')
 
     body.append(typed(28, 74, '~/inuna $ ', 'git tag v1.0.0 && ship --prod', 10.5))
@@ -318,29 +334,27 @@ def inuna(app, screens, launch, today):
 .dis{{opacity:0;animation:dis {period}s steps(1) infinite}}
 @keyframes dis{{0%,88%{{opacity:0}}90%,97%{{opacity:1}}98%,100%{{opacity:0}}}}
 .march{{animation:march 1.2s linear infinite}}
+.go{{animation:nudge 1.2s steps(3) infinite}}
 @keyframes march{{to{{stroke-dashoffset:-20}}}}
 '''
-    label = f'Inuna — {app["summary"]} ({status})'
-    return svg(W, H, label, ''.join(body), css)
-
-
-def inuna_cta(url_label, live):
-    W, H = 800, 76
+    # Store CTA built into the card (the whole card links to the App Store).
+    cy = H - 62
     verb = 'DOWNLOAD ON IOS' if live else 'PRE-ORDER ON IOS'
-    body = [_brand_defs(),
-            f'<rect x="20" y="16" width="{W - 40}" height="44" fill="url(#brand)"/>',
-            code([('$ ', .6), ('open ', 1, 700), (url_label, .9)], 36, 43, 11, color=BG),
-            pixel_text(verb, W - 96, 31, 2, anchor='end', color=BG),
-            f'<g class="go">{arrow(W - 82, 38, W - 40, BG, 2.5)}</g>']
-    css = '.go{animation:nudge 1.2s steps(3) infinite}'
-    return svg(W, H, f'{verb}: {url_label}', ''.join(body), css)
+    body.append(f'<rect x="20" y="{cy}" width="{W - 40}" height="40" fill="url(#brand)"/>')
+    body.append(code([('$ ', .6), ('open ', 1, 700), (store_label, .9)], 36, cy + 25, 11, color=BG))
+    body.append(pixel_text(verb, W - 96, cy + 13, 2, anchor='end', color=BG))
+    body.append(f'<g class="go">{arrow(W - 82, cy + 20, W - 40, BG, 2.5)}</g>')
+
+    label = f'Inuna — {app["summary"]} ({status}) · {verb}'
+    return svg(W, H, label, ''.join(body), css)
 
 
 # ─────────────────────────────────────── LANGUAGES ──
 EXT = {'TypeScript': '.ts', 'JavaScript': '.js', 'Python': '.py', 'CSS': '.css', 'SCSS': '.scss', 'HTML': '.html',
        'Java': '.java', 'C#': '.cs', 'Kotlin': '.kt', 'Swift': '.swift', 'Shell': '.sh', 'Dart': '.dart', 'Go': '.go',
        'Rust': '.rs', 'C': '.c', 'C++': '.cpp', 'Vue': '.vue', 'Svelte': '.svelte', 'MDX': '.mdx', 'Objective-C': '.m',
-       'Ruby': '.rb', 'PHP': '.php', 'ShaderLab': '.shader', 'HLSL': '.hlsl'}
+       'Ruby': '.rb', 'PHP': '.php', 'ShaderLab': '.shader', 'HLSL': '.hlsl', 'ASP.NET': '.aspx',
+       'Jupyter Notebook': '.ipynb', 'Dockerfile': 'docker'}
 
 
 def languages(counter):
@@ -351,7 +365,7 @@ def languages(counter):
     total = sum(counter.values()) or 1
     W = 800
     H = 120 + len(top) * 34
-    body = [header(W, '✦ $ LINGUIST --BREAKDOWN', 'PUBLIC ORIGINAL REPOSITORIES · BY BYTES', 34)]
+    body = [header(W, '03', 'LANGUAGES', '$ LINGUIST --BREAKDOWN · BY BYTES')]
     body.append(pixel_text('STACK OVERVIEW', 28, 62, 2.4))
     body.append(code([('// ', COM), (f'{total / 1024:,.0f} KB of code, measured nightly', COM)], W - 28, 76, 9.5, 'end'))
     blocks, bx = 36, 228
@@ -383,7 +397,7 @@ SHADES = (.22, .48, .74, 1)
 def activity(public_count, contributions, weeks):
     W = 800
     H = 300 if weeks else 150
-    body = [header(W, '✦ $ GIT LOG --SINCE=1.YEAR', 'LAST 365 DAYS', 34)]
+    body = [header(W, '04', 'ACTIVITY', '$ GIT LOG --SINCE=1.YEAR')]
     stats = ((f'{public_count}', 'repos.length', '포크 포함 공개 저장소'),
              (f'{contributions}', 'contributions.total', '커밋 · 이슈 · PR · 리뷰 합계'))
     for k, (value, key, ko) in enumerate(stats):
