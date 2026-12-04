@@ -5,7 +5,8 @@ workspace: terminal prompts, code comments, object literals and git logs.
 """
 from datetime import datetime, timezone
 
-from pixel import BG, INK, arrow, code, mono_lines, n, pixel_text, sparkle, svg, text_width, ticker, wrap
+from pixel import (BG, INK, arrow, code, fill_path, mono_lines, n, pixel_text, sparkle, svg, text_bitmap, text_width,
+                   ticker, wrap)
 
 # Code token opacities: keyword / punctuation / value / comment
 KW, PUN, VAL, COM = 1, .45, .85, .5
@@ -207,27 +208,132 @@ def project(repo, index, total):
 
 
 # ─────────────────────────────────────────── INUNA ──
-def inuna():
-    W, H = 800, 250
-    body = [header(W, '✦ COMING SOON / PRODUCT', 'HTTP 202 ACCEPTED', 34)]
-    body.append(pixel_text('INUNA', 28, 72, 13, 'outline'))
-    body.append(code([('// ', COM), ('현재 출시 심사 중입니다.', .85)], 28, 190, 11.5))
-    body.append(code([('// ', COM), ('프로젝트 소개와 서비스 화면을 준비하고 있습니다.', .85)], 28, 208, 11.5))
-    bx, by, blocks = 470, 92, 16
-    body.append(typed(bx - 5, 72, '> ', 'await store.review("inuna")', 10, chars_per_sec=18))
-    for i in range(blocks):
-        body.append(f'<rect class="load" style="animation-delay:{i * .18:.2f}s" x="{bx + i * 16}" y="{by}" width="12" height="22" fill="{INK}"/>')
-    body.append(f'<rect x="{bx - 5}" y="{by - 5}" width="{blocks * 16 + 6}" height="32" fill="none" stroke="{INK}" stroke-width="1.2"/>')
-    body.append(f'<circle class="blink" cx="{bx + 4}" cy="146" r="4" fill="{INK}"/>')
-    body.append(code([('status', VAL), (': ', PUN), ('"in_review"', KW, 700)], bx + 16, 150, 9.5))
-    body.append(code([('eta', VAL), (': ', PUN), ('"soon"', KW, 700), ('  // stay tuned', COM)], bx + 16, 165, 9.5))
-    for r in range(3):
-        for c in range(4):
-            if (r + c) % 2 == 0:
-                body.append(f'<rect x="{676 + c * 24}" y="{176 + r * 18 - 6}" width="24" height="18" fill="{INK}" fill-opacity=".85"/>')
-    css = TYPE_CSS + '''.load{animation:load 2.88s steps(1) infinite}
-@keyframes load{0%{opacity:.08}6%,80%{opacity:1}81%,100%{opacity:.08}}'''
-    return svg(W, H, 'Inuna — 현재 출시 심사 중입니다.', ''.join(body), css)
+# The only colored section of the profile: Inuna's own brand gradient.
+BRAND = ('#f375b4', '#b386f7', '#708efc')
+HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....']
+
+
+def _brand_defs():
+    a, b, c = BRAND
+    return (f'<defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{b}"/><stop offset="1" stop-color="{c}"/></linearGradient>'
+            f'<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+            f'<stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>')
+
+
+def launch_status(launch, today):
+    """('D-12', 'LAUNCH 2026.12.16', False) before launch; ('D+3', 'NOW LIVE ON IOS', True) after."""
+    days = (today - launch).days
+    if days < 0:
+        return f'D{days}', f'LAUNCH {launch:%Y.%m.%d}', False
+    return f'D+{days}', 'NOW LIVE ON IOS', True
+
+
+def inuna(app, screens, launch, today):
+    """Featured-release poster: brand-colored title, features with live icons, phone carousel."""
+    W, H = 800, 560
+    dday, status, live = launch_status(launch, today)
+    body = [_brand_defs(), header(W, '✦ FEATURED RELEASE / IOS', f'{status} · {dday}', 34)]
+    body.append(f'<rect x="28" y="43" width="{W - 56}" height="2" fill="url(#brand)"/>')
+
+    body.append(typed(28, 74, '~/inuna $ ', 'git tag v1.0.0 && ship --prod', 10.5))
+
+    # Brand-gradient pixel title with a light sweep clipped to the letters.
+    px, tx, ty = 14, 28, 94
+    d = fill_path(text_bitmap('INUNA'), tx, ty, px)
+    body.append(f'<clipPath id="title"><path d="{d}"/></clipPath>')
+    body.append(f'<path d="{d}" fill="url(#brand)"/>')
+    body.append(f'<g clip-path="url(#title)"><rect class="shine" x="{tx - 120}" y="{ty}" width="110" height="{7 * px}" fill="url(#shine)" transform="skewX(-20)"/></g>')
+    body.append(f'<g class="tw">{sparkle(tx + text_width("INUNA", px) + 22, ty + 10, 10, BRAND[0])}</g>')
+    body.append(f'<g class="tw" style="animation-delay:1.1s">{sparkle(tx + text_width("INUNA", px) + 40, ty + 44, 6, BRAND[2])}</g>')
+
+    body.append(code([(app['tagline'], 1, 700)], 28, 224, 15))
+    body.append(pixel_text(app['slogan'], 28, 236, 1.6, color=BRAND[1]))
+    for i, line in enumerate(wrap(app['summary'], 44, 2)):
+        body.append(code([('// ' if i == 0 else '   ', COM), (line, .7)], 28, 272 + i * 15, 10))
+
+    # Features, each with a tiny animated pixel icon.
+    fy = 318
+    for k, (title, desc) in enumerate(app['features']):
+        y = fy + k * 54
+        body.append(f'<rect x="28.5" y="{y + .5}" width="39" height="39" fill="none" stroke="{INK}" stroke-opacity=".35"/>')
+        if k == 0:  # waveform: dubbing with your own voice
+            for b in range(6):
+                body.append(f'<rect class="wave" style="animation-delay:{b * .13:.2f}s" x="{34 + b * 5}" y="{y + 8}" width="3" height="24" fill="url(#brand)"/>')
+        elif k == 1:  # duet: roles A and B take turns
+            body.append(f'<g class="ra">{pixel_text("A", 33, y + 9, 2, color=BRAND[0])}</g>')
+            body.append(f'<g class="rb">{pixel_text("B", 51, y + 17, 2, color=BRAND[2])}</g>')
+            body.append(f'<path d="M45 {y + 30}l6-6" stroke="{INK}" stroke-opacity=".5"/>')
+        else:  # feed: a heart that beats
+            body.append(f'<g class="beat"><path d="{fill_path(HEART, 30.5, y + 12, 3.9)}" fill="url(#brand)"/></g>')
+        body.append(code([(f'{k + 1:02d}  ', COM), (title, 1, 700)], 80, y + 14, 12))
+        for i, line in enumerate(wrap(desc, 39, 2)):
+            body.append(code([(line, .6)], 80, y + 30 + i * 13, 9.5))
+
+    # Launch badge: counts down until launch day, then switches to "live".
+    by = 488
+    body.append(f'<rect x="28" y="{by}" width="304" height="40" fill="url(#brand)"/>')
+    body.append(pixel_text(dday, 40, by + 9, 3.2, color=BG))
+    dx = 40 + text_width(dday, 3.2) + 16
+    body.append(f'<circle class="blink" cx="{dx + 3}" cy="{by + 20}" r="3.5" fill="{BG}"/>')
+    body.append(mono_lines([status], dx + 14, by + 24, 10.5, 0, BG, 1, weight=700))
+
+    # Phone with a pixel-dissolve screenshot carousel.
+    phx, phy, pw, ph = 560, 64, 200, 416
+    sx, sy, sw, sh = phx + 8, phy + 8, pw - 16, ph - 16
+    period = 3.2
+    body.append(f'<rect x="{phx - 10}" y="{phy - 10}" width="{pw + 20}" height="{ph + 20}" rx="38" fill="none" stroke="url(#brand)" stroke-width="1.5" stroke-dasharray="4 6" class="march"/>')
+    body.append(f'<rect x="{phx}" y="{phy}" width="{pw}" height="{ph}" rx="30" fill="#000" stroke="{INK}" stroke-width="2"/>')
+    body.append(f'<clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="23"/></clipPath>')
+    shots = []
+    for i, uri in enumerate(screens):
+        shots.append(f'<image class="shot" style="animation-delay:{i * period - len(screens) * period:.2f}s" href="{uri}" '
+                     f'x="{sx}" y="{sy}" width="{sw}" height="{sh}" preserveAspectRatio="xMidYMid slice"/>')
+    blocks, cw, chh = [], sw / 8, sh / 16
+    for r in range(16):
+        for c in range(8):
+            jitter = ((r * 7 + c * 13) % 11) / 11 * .35
+            blocks.append(f'<rect class="dis" style="animation-delay:{jitter - period:.2f}s" x="{n(sx + c * cw)}" y="{n(sy + r * chh)}" '
+                          f'width="{n(cw + .5)}" height="{n(chh + .5)}" fill="{BG}"/>')
+    body.append(f'<g clip-path="url(#screen)">{"".join(shots)}{"".join(blocks)}</g>')
+    body.append(f'<rect x="{phx + pw / 2 - 30}" y="{phy + 16}" width="60" height="16" rx="8" fill="#000"/>')
+    for i in range(len(screens)):
+        body.append(f'<rect class="dot" style="animation-delay:{i * period - len(screens) * period:.2f}s" x="{phx + pw / 2 - 26 + i * 20}" y="{phy + ph + 22}" width="12" height="4" fill="url(#brand)"/>')
+    body.append(mono_lines([f'{len(screens):02d} SCREENS · AUTO PLAY'], phx + pw / 2, phy + ph + 44, 9, 0, INK, .55, 'middle'))
+
+    cycle = len(screens) * period
+    on = 100 / len(screens)
+    css = TYPE_CSS + f'''
+.shine{{animation:shine 3.6s ease-in-out infinite}}
+@keyframes shine{{0%{{transform:skewX(-20deg) translateX(0)}}60%,100%{{transform:skewX(-20deg) translateX(560px)}}}}
+.wave{{transform-box:fill-box;transform-origin:center;animation:wave 1s ease-in-out infinite}}
+@keyframes wave{{0%,100%{{transform:scaleY(.25)}}50%{{transform:scaleY(1)}}}}
+.ra{{animation:ra 1.6s steps(1) infinite}}.rb{{animation:ra 1.6s steps(1) .8s infinite}}
+@keyframes ra{{50%{{opacity:.15}}}}
+.beat{{transform-box:fill-box;transform-origin:center;animation:beat 1.2s ease-in-out infinite}}
+@keyframes beat{{0%,40%,100%{{transform:scale(1)}}20%{{transform:scale(1.18)}}}}
+.shot{{opacity:0;animation:shot {cycle}s steps(1) infinite}}
+@keyframes shot{{0%,{on:.2f}%{{opacity:1}}{on + .01:.2f}%,100%{{opacity:0}}}}
+.dot{{opacity:.25;animation:shot {cycle}s steps(1) infinite}}
+.dis{{opacity:0;animation:dis {period}s steps(1) infinite}}
+@keyframes dis{{0%,88%{{opacity:0}}90%,97%{{opacity:1}}98%,100%{{opacity:0}}}}
+.march{{animation:march 1.2s linear infinite}}
+@keyframes march{{to{{stroke-dashoffset:-20}}}}
+'''
+    label = f'Inuna — {app["summary"]} ({status})'
+    return svg(W, H, label, ''.join(body), css)
+
+
+def inuna_cta(url_label, live):
+    W, H = 800, 76
+    verb = 'DOWNLOAD ON IOS' if live else 'PRE-ORDER ON IOS'
+    body = [_brand_defs(),
+            f'<rect x="20" y="16" width="{W - 40}" height="44" fill="url(#brand)"/>',
+            code([('$ ', .6), ('open ', 1, 700), (url_label, .9)], 36, 43, 11, color=BG),
+            pixel_text(verb, W - 96, 31, 2, anchor='end', color=BG),
+            f'<g class="go">{arrow(W - 82, 38, W - 40, BG, 2.5)}</g>']
+    css = '.go{animation:nudge 1.2s steps(3) infinite}'
+    return svg(W, H, f'{verb}: {url_label}', ''.join(body), css)
 
 
 # ─────────────────────────────────────── LANGUAGES ──
