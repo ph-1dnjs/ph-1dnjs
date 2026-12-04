@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Hi, I'm Una. 생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다." width="100%" />
+<p><img src="assets/hero.svg" alt="Hi, I'm Una. 생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다." width="100%" /></p>
 
 <details>
 <summary><a name="inuna"><img src="assets/inuna-teaser.svg" alt="Inuna — 우리의 소중한 순간을 나누세요 (클릭해서 펼치기)" width="100%" /></a></summary>
@@ -16,10 +16,10 @@
 
 </details>
 
-<img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />
+<p><img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" /></p>
 
-<img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 102건" width="100%" />
+<p><img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 102건" width="100%" /></p>
 
-<img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />
+<p><img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" /></p>
 
 </div>

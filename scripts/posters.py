@@ -220,12 +220,12 @@ def project(repo, index, total):
     body.append(f'<rect x="20" y="{H - 46}" width="{n(W - 40)}" height="24" fill="{INK}"/>')
     body.append(mono_lines([f'$ cd {name}'], 28, H - 30, 9.5, 0, BG, 1, weight=700))
     body.append(f'<g class="go">{arrow(W - 70, H - 34, W - 34, BG, 2)}</g>')
-    # 10px transparent top margin: inside the expanded <details> the cards sit right under the
-    # teaser, and this brings that gap up to the 16px used between all other cards.
-    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total), top=10)
+    # Transparent top margin: revealed right under its teaser, it keeps the 16px card rhythm.
+    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total), top=CARD_GAP)
 
 
 TEASER_H = 160  # shared height of the folded (summary) cards
+CARD_GAP = 16  # transparent top margin on cards revealed under a teaser = gap between all cards
 
 
 def projects_teaser(repos):
@@ -377,8 +377,8 @@ def inuna(app, screens, launch, today, store_label):
     body.append(f'<g class="go">{arrow(W - 82, cy + 20, W - 40, BG, 2.5)}</g>')
 
     label = f'Inuna — {app["summary"]} ({status}) · {verb}'
-    # 10px transparent top margin: it is shown expanded right under its teaser card.
-    return svg(W, H, label, ''.join(body), css, top=10)
+    # Transparent top margin: revealed right under its teaser, it keeps the 16px card rhythm.
+    return svg(W, H, label, ''.join(body), css, top=CARD_GAP)
 
 
 def inuna_teaser(app, launch, today):
