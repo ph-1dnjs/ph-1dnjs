@@ -97,14 +97,15 @@ def render_static():
     write('footer.svg', posters.footer(FOOTER))
 
 
-def fold(teaser_src, teaser_alt, content):
+def fold(anchor, teaser_src, teaser_alt, content):
     """A <details> whose <summary> is a teaser card: clicking the card opens/closes `content`.
 
     GitHub wraps every bare <img> in a link to the image file, and inside a <summary> that link
-    swallows the click. Wrapping the image in an href-less <a> stops GitHub from adding its own
-    link, so the click reaches the <summary> and toggles the section.
+    swallows the click. GitHub strips an empty <a>, but keeps a named anchor (<a name>) and then
+    leaves the image unlinked, so the click reaches the <summary> and toggles the section.
+    (Verified against GitHub's own README renderer.) The name doubles as a #anchor.
     """
-    return (f'<details>\n<summary><a><img src="{teaser_src}" alt="{esc(teaser_alt)}" width="100%" /></a></summary>\n\n'
+    return (f'<details>\n<summary><a name="{anchor}"><img src="{teaser_src}" alt="{esc(teaser_alt)}" width="100%" /></a></summary>\n\n'
             f'{content}\n\n</details>')
 
 
@@ -123,9 +124,9 @@ def readme(featured, public_count, activity_value):
     features = ' / '.join(f'{t}: {d}' for t, d in INUNA['features'])
     cards = [
         f'<img src="assets/hero.svg" alt="Hi, I\'m Una. {TAGLINE}" width="100%" />',
-        fold('assets/inuna-teaser.svg', f'Inuna — {INUNA["tagline"]} (클릭해서 펼치기)',
+        fold('inuna', 'assets/inuna-teaser.svg', f'Inuna — {INUNA["tagline"]} (클릭해서 펼치기)',
              f'<a href="{INUNA["url"]}"><img src="assets/inuna.svg" alt="Inuna (App Store) — {esc(INUNA["summary"])} {esc(features)}" width="100%" /></a>'),
-        fold('assets/projects.svg', f'프로젝트 {len(featured)}개 (클릭해서 펼치기)', projects) if featured else projects,
+        fold('projects', 'assets/projects.svg', f'프로젝트 {len(featured)}개 (클릭해서 펼치기)', projects) if featured else projects,
         '<img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />',
         f'<img src="assets/activity.svg" alt="공개 저장소 {public_count}개, 최근 1년간 활동 {activity_value}건" width="100%" />',
         '<img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />',
