@@ -2,40 +2,13 @@
 
 <img src="assets/hero.svg" alt="Hi, I'm Una. 생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다." width="100%" />
 
-<br /><br />
+<a href="https://apps.apple.com/kr/app/inuna/id6828375224"><img src="assets/inuna.svg" alt="Inuna (App Store) — 인우나는 내 목소리로 영상과 텍스트를 더빙하고, 일상과 작품을 함께 나누는 소셜 앱입니다. 나만의 목소리 더빙: 직접 녹음하거나 내 목소리로 만든 AI 음성을 활용해 영상과 텍스트를 더빙해요. / 함께 더빙: 다른 사람과 역할을 나눠 하나의 장면을 완성해요. / 일상과 작품 공유: 완성한 더빙과 사진·영상을 피드와 스토리에 올리고, 좋아요와 댓글로 소통해요." width="100%" /></a>
 
-<a href="https://github.com/ph-1dnjs/checkly"><img src="assets/project-1.svg" alt="checkly" width="32%" /></a>
-<a href="https://github.com/ph-1dnjs/doxen"><img src="assets/project-2.svg" alt="doxen" width="32%" /></a>
-<a href="https://github.com/ph-1dnjs/interacta"><img src="assets/project-3.svg" alt="interacta" width="32%" /></a>
-
-<br /><br />
-
-<details>
-<summary><b>▶ INUNA</b> · 출시 심사 중 — 펼쳐서 미리보기</summary>
-<br />
-<img src="assets/inuna-preview.svg" alt="Inuna는 현재 출시 심사 중입니다. 프로젝트 소개와 서비스 화면을 준비하고 있습니다." width="100%" />
-</details>
-
-<br />
+<a href="https://github.com/ph-1dnjs/checkly"><img src="assets/project-1.svg" alt="checkly: 브라우저 시나리오와 API 테스트를 작성하고 실행하는 데스크톱 QA 도구" width="33.33%" /></a><a href="https://github.com/ph-1dnjs/doxen"><img src="assets/project-2.svg" alt="doxen: 설정 파일 하나로 기존 Markdown 문서를 검색 가능한 팀 문서 사이트로 만드는 npm 패키지" width="33.33%" /></a><a href="https://github.com/ph-1dnjs/interacta"><img src="assets/project-3.svg" alt="interacta: " width="33.33%" /></a>
 
 <img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />
 
-<br /><br />
-
 <img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 84건" width="100%" />
-
-<br /><br />
-
-<img src="assets/stamps.svg" alt="Pixel Party 방명록 — 방문자들이 남긴 스탬프" width="100%" />
-
-<a href="https://github.com/ph-1dnjs/ph-1dnjs/issues/new?title=stamp%3Aheart&amp;body=%E2%9C%A6+Submit+%EB%B2%84%ED%8A%BC%EB%A7%8C+%EB%88%84%EB%A5%B4%EB%A9%B4+%EC%8A%A4%ED%83%AC%ED%94%84%EA%B0%80+%EC%B0%8D%ED%98%80%EC%9A%94.+%28%EC%9E%90%EB%8F%99%EC%9C%BC%EB%A1%9C+%EB%8B%AB%ED%9E%99%EB%8B%88%EB%8B%A4%29"><img src="assets/stamp-heart.svg" alt="heart 스탬프 남기기" width="23%" /></a>
-<a href="https://github.com/ph-1dnjs/ph-1dnjs/issues/new?title=stamp%3Astar&amp;body=%E2%9C%A6+Submit+%EB%B2%84%ED%8A%BC%EB%A7%8C+%EB%88%84%EB%A5%B4%EB%A9%B4+%EC%8A%A4%ED%83%AC%ED%94%84%EA%B0%80+%EC%B0%8D%ED%98%80%EC%9A%94.+%28%EC%9E%90%EB%8F%99%EC%9C%BC%EB%A1%9C+%EB%8B%AB%ED%9E%99%EB%8B%88%EB%8B%A4%29"><img src="assets/stamp-star.svg" alt="star 스탬프 남기기" width="23%" /></a>
-<a href="https://github.com/ph-1dnjs/ph-1dnjs/issues/new?title=stamp%3Ax&amp;body=%E2%9C%A6+Submit+%EB%B2%84%ED%8A%BC%EB%A7%8C+%EB%88%84%EB%A5%B4%EB%A9%B4+%EC%8A%A4%ED%83%AC%ED%94%84%EA%B0%80+%EC%B0%8D%ED%98%80%EC%9A%94.+%28%EC%9E%90%EB%8F%99%EC%9C%BC%EB%A1%9C+%EB%8B%AB%ED%9E%99%EB%8B%88%EB%8B%A4%29"><img src="assets/stamp-x.svg" alt="x 스탬프 남기기" width="23%" /></a>
-<a href="https://github.com/ph-1dnjs/ph-1dnjs/issues/new?title=stamp%3Asmile&amp;body=%E2%9C%A6+Submit+%EB%B2%84%ED%8A%BC%EB%A7%8C+%EB%88%84%EB%A5%B4%EB%A9%B4+%EC%8A%A4%ED%83%AC%ED%94%84%EA%B0%80+%EC%B0%8D%ED%98%80%EC%9A%94.+%28%EC%9E%90%EB%8F%99%EC%9C%BC%EB%A1%9C+%EB%8B%AB%ED%9E%99%EB%8B%88%EB%8B%A4%29"><img src="assets/stamp-smile.svg" alt="smile 스탬프 남기기" width="23%" /></a>
-
-<sub>버튼을 누르면 이슈 작성 화면이 열립니다 · <b>Submit</b> 한 번이면 약 1분 뒤 위 벽에 스탬프가 찍혀요</sub>
-
-<br /><br />
 
 <img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />
 
