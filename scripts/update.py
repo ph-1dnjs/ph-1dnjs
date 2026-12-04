@@ -112,7 +112,9 @@ def readme(featured, public_count, activity_value):
     cards = [
         f'<img src="assets/hero.svg" alt="Hi, I\'m Una. {TAGLINE}" width="100%" />',
         f'<a href="{INUNA["url"]}"><img src="assets/inuna.svg" alt="Inuna (App Store) — {esc(INUNA["summary"])} {esc(features)}" width="100%" /></a>',
-        projects,
+        # The teaser card is the clickable <summary>; the full posters only show once expanded.
+        (f'<details>\n<summary><img src="assets/projects.svg" alt="프로젝트 {len(featured)}개 — 클릭해서 펼치기" width="100%" /></summary>\n\n'
+         f'{projects}\n\n</details>') if featured else projects,
         '<img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />',
         f'<img src="assets/activity.svg" alt="공개 저장소 {public_count}개, 최근 1년간 활동 {activity_value}건" width="100%" />',
         '<img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />',
@@ -141,6 +143,8 @@ def main():
         write(f'project-{index}.svg', posters.project(repo, index, len(featured)))
     for index in range(len(featured) + 1, 4):
         (ASSETS / f'project-{index}.svg').unlink(missing_ok=True)
+    if featured:
+        write('projects.svg', posters.projects_teaser(featured))
 
     total, weeks = contribution_data()
     activity_value = str(total) if total is not None else '—'

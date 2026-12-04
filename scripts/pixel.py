@@ -239,14 +239,14 @@ BASE_CSS = '''
 '''
 
 
-def svg(width, height, label, body, css='', inset=(0, 0)):
+def svg(width, height, label, body, css='', inset=(0, 0), top=0):
     """A poster card. `inset` adds transparent (left, right) margins around the card so a row of
     cards can share gutters yet keep its outer edges flush with full-width cards."""
     left, right = inset
     total = width + left + right
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(total)}" height="{height}" viewBox="0 0 {n(total)} {height}" '
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(total)}" height="{height + top}" viewBox="0 0 {n(total)} {height + top}" '
             f'role="img" aria-label="{esc(label)}"><style>{BASE_CSS}{css}</style>'
-            f'<svg x="{n(left)}" y="0" width="{n(width)}" height="{height}" viewBox="0 0 {n(width)} {height}">'
+            f'<svg x="{n(left)}" y="{top}" width="{n(width)}" height="{height}" viewBox="0 0 {n(width)} {height}">'
             f'<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="1.2" height="1.2" fill="{INK}" fill-opacity=".09"/></pattern></defs>'
             f'<rect width="{n(width)}" height="{height}" rx="6" fill="{BG}"/>'
             f'<rect width="{n(width)}" height="{height}" rx="6" fill="url(#dots)"/>'

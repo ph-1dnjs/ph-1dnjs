@@ -220,7 +220,43 @@ def project(repo, index, total):
     body.append(f'<rect x="20" y="{H - 46}" width="{n(W - 40)}" height="24" fill="{INK}"/>')
     body.append(mono_lines([f'$ cd {name}'], 28, H - 30, 9.5, 0, BG, 1, weight=700))
     body.append(f'<g class="go">{arrow(W - 70, H - 34, W - 34, BG, 2)}</g>')
-    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total))
+    # 10px transparent top margin: inside the expanded <details> the cards sit right under the
+    # teaser, and this brings that gap up to the 16px used between all other cards.
+    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total), top=10)
+
+
+def projects_teaser(repos):
+    """Compact, always-visible project index. In the README it is the <summary> of a <details>,
+    so clicking the card expands the full project posters below it."""
+    W, H = 800, 206
+    count = len(repos)
+    body = [header(W, '02', 'PROJECTS', f'$ LS ~/PROJECTS · {count} REPOS')]
+    col = (W - 56) / max(count, 1)
+    for i, repo in enumerate(repos):
+        x = 28 + i * col
+        if i:
+            body.append(f'<rect x="{n(x - 14)}" y="60" width="1" height="72" fill="{INK}" fill-opacity=".2"/>')
+        name = repo['name']
+        px = min(3.0, (col - 30) / max(text_width(name, 1), 1))
+        body.append(code([(f'02.{i + 1}', COM)], x, 66, 9))
+        body.append(pixel_text(name, x, 76, px, 'outline'))
+        lang = repo.get('language') or 'Mixed'
+        pushed = (repo.get('pushed_at') or '')[:10].replace('-', '.')
+        body.append(code([(lang, KW, 700), ('  ·  ', PUN), (pushed, COM)], x, 116, 9.5))
+        desc = repo.get('description') or 'A new experiment in progress.'
+        body.append(code([('// ', COM), (wrap(desc, (col - 30 - 17) / 9.5, 1)[0], .65)], x, 132, 9.5))
+    # Expand affordance, styled like the other card buttons.
+    by = H - 58
+    body.append(f'<rect x="20" y="{by}" width="{W - 40}" height="36" fill="{INK}"/>')
+    body.append(code([('$ ', .55), ('open ', 1, 700), ('./projects --expand', .85)], 36, by + 22, 11, color=BG))
+    body.append(pixel_text('CLICK TO EXPAND', W - 74, by + 11, 2, anchor='end', color=BG))
+    ax = W - 54
+    body.append(f'<g class="drop"><path d="M{ax} {by + 9}V{by + 25}M{ax - 7} {by + 18}L{ax} {by + 25}L{ax + 7} {by + 18}" '
+                f'fill="none" stroke="{BG}" stroke-width="2.5" stroke-linecap="square"/></g>')
+    css = """.drop{animation:drop 1.2s steps(3) infinite}
+@keyframes drop{50%{transform:translateY(4px)}}"""
+    names = ', '.join(r['name'] for r in repos)
+    return svg(W, H, f'프로젝트 {count}개: {names} — 클릭하면 펼쳐집니다', ''.join(body), css)
 
 
 # ─────────────────────────────────────────── INUNA ──
@@ -281,7 +317,8 @@ def inuna(app, screens, launch, today, store_label):
             body.append(f'<g class="rb">{pixel_text("B", 51, y + 17, 2, color=BRAND[2])}</g>')
             body.append(f'<path d="M45 {y + 30}l6-6" stroke="{INK}" stroke-opacity=".5"/>')
         else:  # feed: a heart that beats
-            body.append(f'<g class="beat"><path d="{fill_path(HEART, 30.5, y + 12, 3.9)}" fill="url(#brand)"/></g>')
+            # 9x8 heart at 2.8px = 25.2x22.4, centered in the 39px box; still fits at the 1.18x beat.
+            body.append(f'<g class="beat"><path d="{fill_path(HEART, 28.5 + (39 - 25.2) / 2, y + .5 + (39 - 22.4) / 2, 2.8)}" fill="url(#brand)"/></g>')
         body.append(code([(f'{k + 1:02d}  ', COM), (title, 1, 700)], 80, y + 14, 12))
         for i, line in enumerate(wrap(desc, 39, 2)):
             body.append(code([(line, .6)], 80, y + 30 + i * 13, 9.5))
