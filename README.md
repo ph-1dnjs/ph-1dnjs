@@ -22,7 +22,7 @@
 
 <br /><br />
 
-<img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 73건" width="100%" />
+<img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 84건" width="100%" />
 
 <br /><br />
 
