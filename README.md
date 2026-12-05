@@ -18,7 +18,7 @@
 
 <p><img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" /></p>
 
-<p><img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 138건" width="100%" /></p>
+<p><img src="assets/activity.svg" alt="공개 저장소 42개, 최근 1년간 활동 172건" width="100%" /></p>
 
 <p><img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" /></p>
 
