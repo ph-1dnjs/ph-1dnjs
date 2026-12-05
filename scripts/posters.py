@@ -220,17 +220,20 @@ def project(repo, index, total):
     body.append(f'<rect x="20" y="{H - 46}" width="{n(W - 40)}" height="24" fill="{INK}"/>')
     body.append(mono_lines([f'$ cd {name}'], 28, H - 30, 9.5, 0, BG, 1, weight=700))
     body.append(f'<g class="go">{arrow(W - 70, H - 34, W - 34, BG, 2)}</g>')
-    # 10px transparent top margin: inside the expanded <details> the cards sit right under the
-    # teaser, and this brings that gap up to the 16px used between all other cards.
-    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total), top=10)
+    # Transparent top margin: revealed right under its teaser, it keeps the 16px card rhythm.
+    return svg(W, H, f'{name} — {desc}', ''.join(body), PROJECT_CSS, row_inset(index, total), top=CARD_GAP)
+
+
+TEASER_H = 160  # shared height of the folded (summary) cards
+CARD_GAP = 16  # transparent top margin on cards revealed under a teaser = gap between all cards
 
 
 def projects_teaser(repos):
     """Compact, always-visible project index. In the README it is the <summary> of a <details>,
     so clicking the card expands the full project posters below it."""
-    W, H = 800, 206
+    W, H = 800, TEASER_H
     count = len(repos)
-    body = [header(W, '02', 'PROJECTS', f'$ LS ~/PROJECTS · {count} REPOS')]
+    body = [header(W, '02', 'PROJECTS', f'$ LS ~/PROJECTS · {count} REPOS · CLICK TO EXPAND')]
     col = (W - 56) / max(count, 1)
     for i, repo in enumerate(repos):
         x = 28 + i * col
@@ -245,16 +248,7 @@ def projects_teaser(repos):
         body.append(code([(lang, KW, 700), ('  ·  ', PUN), (pushed, COM)], x, 116, 9.5))
         desc = repo.get('description') or 'A new experiment in progress.'
         body.append(code([('// ', COM), (wrap(desc, (col - 30 - 17) / 9.5, 1)[0], .65)], x, 132, 9.5))
-    # Expand affordance, styled like the other card buttons.
-    by = H - 58
-    body.append(f'<rect x="20" y="{by}" width="{W - 40}" height="36" fill="{INK}"/>')
-    body.append(code([('$ ', .55), ('open ', 1, 700), ('./projects --expand', .85)], 36, by + 22, 11, color=BG))
-    body.append(pixel_text('CLICK TO EXPAND', W - 74, by + 11, 2, anchor='end', color=BG))
-    ax = W - 54
-    body.append(f'<g class="drop"><path d="M{ax} {by + 9}V{by + 25}M{ax - 7} {by + 18}L{ax} {by + 25}L{ax + 7} {by + 18}" '
-                f'fill="none" stroke="{BG}" stroke-width="2.5" stroke-linecap="square"/></g>')
-    css = """.drop{animation:drop 1.2s steps(3) infinite}
-@keyframes drop{50%{transform:translateY(4px)}}"""
+    css = ''
     names = ', '.join(r['name'] for r in repos)
     return svg(W, H, f'프로젝트 {count}개: {names} — 클릭하면 펼쳐집니다', ''.join(body), css)
 
@@ -285,7 +279,7 @@ def inuna(app, screens, launch, today, store_label):
     """Featured-release poster: brand-colored title, features with live icons, phone carousel."""
     W, H = 800, 624
     dday, status, live = launch_status(launch, today)
-    body = [_brand_defs(), header(W, '01', 'FEATURED RELEASE', f'IOS · {status}')]
+    body = [_brand_defs(), header(W, '01.1', 'INUNA', f'IOS · {status}')]
     body.append(f'<rect x="28" y="43" width="{W - 56}" height="2" fill="url(#brand)"/>')
 
     body.append(typed(28, 74, '~/inuna $ ', 'git tag v1.0.0 && ship --prod', 10.5))
@@ -383,7 +377,41 @@ def inuna(app, screens, launch, today, store_label):
     body.append(f'<g class="go">{arrow(W - 82, cy + 20, W - 40, BG, 2.5)}</g>')
 
     label = f'Inuna — {app["summary"]} ({status}) · {verb}'
-    return svg(W, H, label, ''.join(body), css)
+    # Transparent top margin: revealed right under its teaser, it keeps the 16px card rhythm.
+    return svg(W, H, label, ''.join(body), css, top=CARD_GAP)
+
+
+def inuna_teaser(app, launch, today):
+    """Folded Inuna card (the <summary>): brand title, tagline, features and the D-day badge."""
+    W, H = 800, TEASER_H
+    dday, status, live = launch_status(launch, today)
+    body = [_brand_defs(), header(W, '01', 'FEATURED RELEASE', f'IOS · {status} · CLICK TO EXPAND')]
+    body.append(f'<rect x="28" y="43" width="{W - 56}" height="2" fill="url(#brand)"/>')
+
+    px, tx, ty = 5, 28, 62
+    d = fill_path(text_bitmap('INUNA'), tx, ty, px)
+    body.append(f'<clipPath id="tt"><path d="{d}"/></clipPath><path d="{d}" fill="url(#brand)"/>')
+    body.append(f'<g clip-path="url(#tt)"><rect class="shine" x="{tx - 60}" y="{ty}" width="50" height="{7 * px}" fill="url(#shine)" transform="skewX(-20)"/></g>')
+    body.append(f'<g class="tw">{sparkle(tx + text_width("INUNA", px) + 14, ty + 6, 6, BRAND[0])}</g>')
+    body.append(code([(app['tagline'], 1, 700)], 28, 118, 12))
+    body.append(code([('// ', COM), (app['slogan'].lower(), .6)], 28, 136, 9.5))
+
+    fx = 300
+    for k, (title, _) in enumerate(app['features']):
+        y = 72 + k * 22
+        body.append(f'<rect x="{fx}" y="{y - 9}" width="10" height="10" fill="url(#brand)" class="pulse" style="animation-delay:{k * .4}s"/>')
+        body.append(code([(f'{k + 1:02d}  ', COM), (title, .95, 700)], fx + 18, y, 11))
+
+    bx, bw = W - 28 - 176, 176
+    body.append(f'<rect x="{bx}" y="60" width="{bw}" height="76" fill="url(#brand)"/>')
+    body.append(pixel_text(dday, bx + bw / 2, 72, 4, anchor='middle', color=BG))
+    body.append(f'<circle class="blink" cx="{bx + 22}" cy="{122}" r="3" fill="{BG}"/>')
+    body.append(mono_lines([status], bx + 32, 126, 9.5, 0, BG, 1, weight=700))
+    css = TYPE_CSS + """.shine{animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%{transform:skewX(-20deg) translateX(0)}60%,100%{transform:skewX(-20deg) translateX(260px)}}
+.pulse{animation:pulse 1.2s steps(1) infinite}
+@keyframes pulse{50%{opacity:.25}}"""
+    return svg(W, H, f'Inuna — {app["tagline"]} ({status}). 클릭하면 펼쳐집니다', ''.join(body), css)
 
 
 # ─────────────────────────────────────── LANGUAGES ──

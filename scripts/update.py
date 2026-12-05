@@ -91,13 +91,27 @@ def render_static():
     screens = [f'data:image/jpeg;base64,{base64.b64encode(f.read_bytes()).decode()}'
                for f in sorted((ASSETS / 'inuna').glob('screen-*.jpg'))]
     write('inuna.svg', posters.inuna(INUNA, screens, INUNA['launch'], today, 'apps.apple.com/kr/app/inuna'))
+    write('inuna-teaser.svg', posters.inuna_teaser(INUNA, INUNA['launch'], today))
     for stale in ('inuna-preview.svg', 'inuna-cta.svg'):
         (ASSETS / stale).unlink(missing_ok=True)
     write('footer.svg', posters.footer(FOOTER))
 
 
+def fold(anchor, teaser_src, teaser_alt, content):
+    """A <details> whose <summary> is a teaser card: clicking the card opens/closes `content`.
+
+    GitHub wraps every bare <img> in a link to the image file, and inside a <summary> that link
+    swallows the click. GitHub strips an empty <a>, but keeps a named anchor (<a name>) and then
+    leaves the image unlinked, so the click reaches the <summary> and toggles the section.
+    (Verified against GitHub's own README renderer.) The name doubles as a #anchor.
+    """
+    return (f'<details>\n<summary><a name="{anchor}"><img src="{teaser_src}" alt="{esc(teaser_alt)}" width="100%" /></a></summary>\n\n'
+            f'{content}\n\n</details>')
+
+
 def readme(featured, public_count, activity_value):
-    """Every card is its own paragraph, so GitHub puts the same 16px gap between all of them.
+    """Every card is an explicit <p> (or a <details>), so GitHub puts the same 16px gap after each.
+    GitHub does not wrap raw HTML images in paragraphs on its own, so the <p> must be explicit.
 
     The project cards sit on one line with no whitespace between the links: each image is
     exactly 1/N wide and carries its own transparent gutter, so the row's outer edges line up
@@ -110,14 +124,13 @@ def readme(featured, public_count, activity_value):
         for i, r in enumerate(featured, 1)) or '표시할 공개 프로젝트가 없습니다.'
     features = ' / '.join(f'{t}: {d}' for t, d in INUNA['features'])
     cards = [
-        f'<img src="assets/hero.svg" alt="Hi, I\'m Una. {TAGLINE}" width="100%" />',
-        f'<a href="{INUNA["url"]}"><img src="assets/inuna.svg" alt="Inuna (App Store) — {esc(INUNA["summary"])} {esc(features)}" width="100%" /></a>',
-        # The teaser card is the clickable <summary>; the full posters only show once expanded.
-        (f'<details>\n<summary><img src="assets/projects.svg" alt="프로젝트 {len(featured)}개 — 클릭해서 펼치기" width="100%" /></summary>\n\n'
-         f'{projects}\n\n</details>') if featured else projects,
-        '<img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" />',
-        f'<img src="assets/activity.svg" alt="공개 저장소 {public_count}개, 최근 1년간 활동 {activity_value}건" width="100%" />',
-        '<img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" />',
+        f'<p><img src="assets/hero.svg" alt="Hi, I\'m Una. {TAGLINE}" width="100%" /></p>',
+        fold('inuna', 'assets/inuna-teaser.svg', f'Inuna — {INUNA["tagline"]} (클릭해서 펼치기)',
+             f'<a href="{INUNA["url"]}"><img src="assets/inuna.svg" alt="Inuna (App Store) — {esc(INUNA["summary"])} {esc(features)}" width="100%" /></a>'),
+        fold('projects', 'assets/projects.svg', f'프로젝트 {len(featured)}개 (클릭해서 펼치기)', projects) if featured else projects,
+        '<p><img src="assets/languages.svg" alt="공개 원본 저장소의 언어별 코드 비율" width="100%" /></p>',
+        f'<p><img src="assets/activity.svg" alt="공개 저장소 {public_count}개, 최근 1년간 활동 {activity_value}건" width="100%" /></p>',
+        '<p><img src="assets/footer.svg" alt="Designed to build, learn &amp; keep moving" width="100%" /></p>',
     ]
     return '<div align="center">\n\n' + '\n\n'.join(cards) + '\n\n</div>\n'
 
