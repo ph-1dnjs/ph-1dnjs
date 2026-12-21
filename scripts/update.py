@@ -13,7 +13,7 @@ from pixel import esc
 OWNER = 'ph-1dnjs'
 NAME = 'UNA'
 TAGLINE = '생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다.'
-FEATURED = ('checkly', 'doxen', 'auto-qa', 'interacta')
+FEATURED = ('checkly', 'doxen', 'native-tab-merge')
 TICKER = '(HEAD -> main) feat: turn ideas into real things  ///  npm run create && npm run build && npm run improve  ///  git push origin future'
 FOOTER = 'DESIGNED TO BUILD, LEARN & KEEP MOVING  ///  PROCESS EXITED WITH CODE 0  ///  SEE YOU IN THE NEXT COMMIT'
 KST = timezone(timedelta(hours=9))
