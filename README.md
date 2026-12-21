@@ -12,7 +12,7 @@
 <details>
 <summary><a name="projects"><img src="assets/projects.svg" alt="프로젝트 3개 (클릭해서 펼치기)" width="100%" /></a></summary>
 
-<a href="https://github.com/ph-1dnjs/checkly"><img src="assets/project-1.svg" alt="checkly: 브라우저 시나리오와 API 테스트를 작성하고 실행하는 데스크톱 QA 도구" width="33.33%" /></a><a href="https://github.com/ph-1dnjs/doxen"><img src="assets/project-2.svg" alt="doxen: 설정 파일 하나로 기존 Markdown 문서를 검색 가능한 팀 문서 사이트로 만드는 npm 패키지" width="33.33%" /></a><a href="https://github.com/ph-1dnjs/interacta"><img src="assets/project-3.svg" alt="interacta: " width="33.33%" /></a>
+<a href="https://github.com/ph-1dnjs/checkly"><img src="assets/project-1.svg" alt="checkly: 브라우저 시나리오와 API 테스트를 작성하고 실행하는 데스크톱 QA 도구" width="33.33%" /></a><a href="https://github.com/ph-1dnjs/doxen"><img src="assets/project-2.svg" alt="doxen: 설정 파일 하나로 기존 Markdown 문서를 검색 가능한 팀 문서 사이트로 만드는 npm 패키지" width="33.33%" /></a><a href="https://github.com/ph-1dnjs/native-tab-merge"><img src="assets/project-3.svg" alt="native-tab-merge: A VS Code extension for macOS that merges multiple project windows into native tabs, with project-based labels, keyboard shortcuts, and customizable tab colors." width="33.33%" /></a>
 
 </details>
 
