@@ -268,11 +268,14 @@ def _brand_defs():
 
 
 def launch_status(launch, today):
-    """('D-12', 'LAUNCH 2026.12.16', False) before launch; ('D+3', 'NOW LIVE ON IOS', True) after."""
+    """('D-12', 'LAUNCH 2026.12.16', False) before launch; ('LIVE', 'NOW LIVE ON IOS', True) after.
+
+    After launch the badge is static on purpose: a daily D+N counter would force a
+    commit (and a Pages build) every day just to bump one number."""
     days = (today - launch).days
     if days < 0:
         return f'D{days}', f'LAUNCH {launch:%Y.%m.%d}', False
-    return f'D+{days}', 'NOW LIVE ON IOS', True
+    return 'LIVE', 'NOW LIVE ON IOS', True
 
 
 def inuna(app, screens, launch, today, store_label):
