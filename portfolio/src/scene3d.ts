@@ -1,7 +1,7 @@
 /*
  * 14인치 맥북 프로 비율(31.26 × 22.12cm)로 만든 3D 모델. 단위는 cm입니다.
  * 외부 모델 파일 없이 코드로 만들어서 내려받을 것이 없습니다.
- * 첫 화면은 테이블 위에 맥북, 이력서 종이, 명패가 놓인 장면입니다.
+ * 첫 화면은 개발 공간의 책상 위에 맥북, 이력서 종이, 명패가 놓인 장면입니다. 공간은 room.ts에 있습니다.
  * 오브제를 누르면 단색 배경 위로 떠올라 돌려 볼 수 있고, 떠 있을 때 다시 누르면 열립니다.
  */
 import * as THREE from 'three'
@@ -9,6 +9,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { content } from './content.ts'
 import { APPLE_PATH } from './icons.tsx'
+import { buildRoom } from './room.ts'
+import { canvasTexture, flat, roundRect, slab } from './shapes.ts'
 import { isTodo, type Text } from './types.ts'
 
 const W = 31.26
@@ -18,39 +20,6 @@ const LID = 0.42
 const SCREEN_W = 30.2
 const SCREEN_H = 19.6
 const SCREEN_Y = 1.45
-
-const roundRect = (w: number, h: number, r: number, cx = 0, cy = 0) => {
-  const s = new THREE.Shape()
-  const x = cx - w / 2
-  const y = cy - h / 2
-  s.moveTo(x + r, y)
-  s.lineTo(x + w - r, y).absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false)
-  s.lineTo(x + w, y + h - r).absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false)
-  s.lineTo(x + r, y + h).absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false)
-  s.lineTo(x, y + r).absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false)
-  return s
-}
-const flat = (shape: THREE.Shape) => new THREE.ShapeGeometry(shape, 24)
-const slab = (w: number, h: number, r: number, depth: number, bevel: number) =>
-  new THREE.ExtrudeGeometry(roundRect(w - bevel * 2, h - bevel * 2, r), {
-    depth: depth - bevel * 2,
-    bevelEnabled: true,
-    bevelSize: bevel,
-    bevelThickness: bevel,
-    bevelSegments: 5,
-    curveSegments: 20,
-  }).translate(0, 0, bevel)
-
-const canvasTexture = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
-  const el = document.createElement('canvas')
-  el.width = w
-  el.height = h
-  draw(el.getContext('2d')!)
-  const t = new THREE.CanvasTexture(el)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
-}
 
 type Key = [label: string, units: number, sub?: string]
 const row = (s: string): Key[] => s.split(' ').map((c) => (c.length > 1 && c.length < 3 ? [c[1], 1, c[0]] : [c, 1]))
@@ -336,7 +305,7 @@ const buildNameplate = (label: string) => {
   const text = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: face, transparent: true, toneMapped: false }))
   text.position.set(0, h / 2, 0.42)
   panel.add(board, text)
-  panel.rotation.x = -0.75
+  panel.rotation.x = -0.5
   const foot = new THREE.Mesh(new THREE.BoxGeometry(w - 3, 0.4, 4), black)
   foot.position.set(0, 0.2, -2)
   group.add(panel, foot)
@@ -393,47 +362,6 @@ const buildHint = () => {
   return hint
 }
 
-const buildTable = () => {
-  // 항상 같은 무늬가 나오도록 고정된 난수를 씁니다.
-  let seed = 7
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
-  }
-  const wood = canvasTexture(2048, 1024, (c) => {
-    const planks = 4
-    const ph = 1024 / planks
-    for (let p = 0; p < planks; p++) {
-      c.save()
-      c.beginPath()
-      c.rect(0, p * ph, 2048, ph)
-      c.clip()
-      c.fillStyle = `hsl(${25 + rand() * 3} 38% ${37 + rand() * 5}%)`
-      c.fillRect(0, p * ph, 2048, ph)
-      for (let i = 0; i < 190; i++) {
-        const y = p * ph + rand() * ph
-        const wave = 3 + rand() * 9
-        const cycles = 1 + Math.floor(rand() * 2)
-        const phase = rand() * 7
-        c.strokeStyle = rand() > 0.35 ? `rgba(48,24,10,${0.05 + rand() * 0.16})` : `rgba(235,190,140,${0.04 + rand() * 0.09})`
-        c.lineWidth = 0.6 + rand() * 2.4
-        c.beginPath()
-        for (let x = 0; x <= 2048; x += 32) c.lineTo(x, y + Math.sin((x / 2048) * Math.PI * 2 * cycles + phase) * wave)
-        c.stroke()
-      }
-      c.fillStyle = 'rgba(25,12,5,.55)'
-      c.fillRect(0, p * ph, 2048, 2.5)
-      c.restore()
-    }
-  })
-  wood.wrapS = wood.wrapT = THREE.RepeatWrapping
-  wood.repeat.set(3, 3)
-  const table = new THREE.Mesh(new THREE.BoxGeometry(330, 6, 165), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.62 }))
-  table.position.set(0, -3.02, 5)
-  table.receiveShadow = true
-  return table
-}
-
 /** 제품 촬영용 조명. 어두운 방에 넓은 소프트박스 하나와 가는 띠 조명 둘을 둡니다. */
 const buildStudio = () => {
   const studio = new THREE.Scene()
@@ -457,7 +385,11 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 /** 오브제를 돌려 볼 때의 배경색 */
 const BACKDROP = '#0e0e10'
 const SUNLIGHT = '#fff3e2'
-const START_YAW = Math.PI - 0.2
+/** 들어 올린 오브제를 볼 때의 화각 */
+const STAGE_FOV = 28
+const START_YAW = Math.PI - 0.16
+/** 호버한 오브제의 윤곽선 색 */
+const OUTLINE = '#0a84ff'
 
 export type Target = 'mac' | 'paper'
 export type Scene3D = {
@@ -498,22 +430,29 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   scene.environment = env.texture
   const studioScene = buildStudio()
   const studio = pmrem.fromScene(studioScene, 0.02)
-  const sun = new THREE.DirectionalLight(SUNLIGHT, 2.6)
-  sun.position.set(-34, 60, -22)
-  sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.radius = 5
-  sun.shadow.bias = -0.0006
-  sun.shadow.normalBias = 0.06
-  Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 5, far: 160 })
-  const spot = new THREE.SpotLight('#fff', 0, 0, 0.42, 0.9, 0)
-  scene.add(sun, spot, spot.target, buildTable())
+  // 조명은 둘입니다. 하나는 창으로 드는 햇빛, 하나는 들어 올린 오브제를 비추는 스튜디오 조명입니다.
+  const light = (color: string, x: number, y: number, z: number, reach: number) => {
+    const l = new THREE.DirectionalLight(color, 0)
+    l.position.set(x, y, z)
+    l.castShadow = true
+    l.shadow.mapSize.set(2048, 2048)
+    l.shadow.radius = 5
+    l.shadow.bias = -0.0006
+    l.shadow.normalBias = 0.08
+    Object.assign(l.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 5, far: 420 })
+    scene.add(l)
+    return l
+  }
+  const day = light(SUNLIGHT, 118, 150, 34, 125)
+  const sun = light('#fff', -34, 60, -22, 55)
+  scene.add(buildRoom())
 
   const metal = new THREE.MeshStandardMaterial({ color: '#c6c8cb', metalness: 0.92, roughness: 0.36 })
   const model = new THREE.Group()
   const body = new THREE.Mesh(slab(W, D, 1.15, BODY, 0.14), metal)
   body.rotation.x = -Math.PI / 2
-  model.add(body, buildKeyboard(BODY, env.texture))
+  const keyboard = buildKeyboard(BODY, env.texture)
+  model.add(body, keyboard)
 
   const pad = new THREE.Mesh(flat(roundRect(13.1, 8, 0.45)), new THREE.MeshStandardMaterial({ color: '#8f9194', metalness: 0.7, roughness: 0.5 }))
   const padTop = new THREE.Mesh(flat(roundRect(13, 7.9, 0.42)), new THREE.MeshStandardMaterial({ color: '#c2c4c7', metalness: 0.85, roughness: 0.42 }))
@@ -581,8 +520,8 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   papers.traverse((o) => o.layers.enable(LAYER.paper))
   const HINT_LAYER = 3
   hint.layers.set(HINT_LAYER)
-  sun.layers.enableAll()
-  spot.layers.enableAll()
+  sun.layers.set(LAYER.mac)
+  sun.layers.enable(LAYER.paper)
   const backdrop = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.MeshBasicMaterial({ color: BACKDROP, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }),
@@ -590,6 +529,42 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const backdropScene = new THREE.Scene().add(backdrop)
   const backdropCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)
   renderer.autoClear = false
+
+  // 호버 윤곽선: 오브제를 흰 실루엣으로 따로 그린 뒤, 그 바깥 가장자리에만 색을 입힙니다.
+  const mask = new THREE.WebGLRenderTarget(1, 1, { samples: 4 })
+  const white = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, toneMapped: false })
+  const outline = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { mask: { value: mask.texture }, size: { value: new THREE.Vector2() }, ratio: { value: 1 }, amount: { value: 0 }, tint: { value: new THREE.Color(OUTLINE).convertLinearToSRGB() } },
+      vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `
+        varying vec2 at;
+        uniform sampler2D mask;
+        uniform vec2 size;
+        uniform float ratio, amount;
+        uniform vec3 tint;
+        float ring(float r) {
+          float sum = 0.;
+          for (int i = 0; i < 20; i++) {
+            float a = float(i) * .314159;
+            sum = max(sum, texture2D(mask, at + vec2(cos(a), sin(a)) * r * ratio / size).r);
+          }
+          return sum;
+        }
+        void main() {
+          float outside = 1. - texture2D(mask, at).r;
+          float line = max(ring(1.2), ring(2.4));
+          float glow = 0.;
+          for (int k = 1; k <= 6; k++) glow += ring(2.4 + float(k) * 2.) / 6.;
+          gl_FragColor = vec4(tint, outside * max(line, glow * .24) * amount);
+        }`,
+    }),
+  )
+  const outlineScene = new THREE.Scene().add(outline)
   renderer.shadowMap.autoUpdate = false
 
   // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 놓여 있을 때는 움직이지 않는 상자로 커서를 판정합니다.
@@ -600,13 +575,18 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     scene.add(box)
     return box
   }
-  const hits = { mac: hitBox('mac', W, 2.4, D), paper: hitBox('paper', PAPER_W + 4, 0.8, PAPER_H + 2) }
+  const hits = { mac: hitBox('mac', W, 3, D), paper: hitBox('paper', PAPER_W + 4, 1.2, PAPER_H + 2) }
 
-  const camera = new THREE.PerspectiveCamera(28, 1, 4, 500)
+  const camera = new THREE.PerspectiveCamera(STAGE_FOV, 1, 4, 900)
+  /** 방을 바라보는 시점 */
+  const room = { from: new THREE.Vector3(), look: new THREE.Vector3(), fov: 36 }
+  /** 커서를 따라 시점이 조금 움직여 공간의 깊이가 느껴지게 합니다. */
+  const pointer = new THREE.Vector2()
+  const sway = new THREE.Vector2()
   const VIEW = new THREE.Vector3(0, 0.8, 0.6)
   const REST = {
     mac: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), START_YAW),
-    paper: new THREE.Quaternion(),
+    paper: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.1),
   }
   const IDENTITY = new THREE.Quaternion()
   const objects = { mac: model, paper: papers }
@@ -643,7 +623,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   let done: (() => void) | null = null
   let raf = 0
   let startDist = 0
-  /** 0이면 테이블 전체, 1이면 단색 배경에 오브제 하나 */
+  /** 마지막으로 그림자를 계산했을 때의 자세. resize에서 비웁니다. */
+  let shadowPose = -1
+  /** 0이면 방 전체, 1이면 단색 배경에 오브제 하나 */
   let solo = 0
   let soloTarget: Target = 'mac'
 
@@ -651,12 +633,20 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     const { clientWidth: w, clientHeight: h } = host
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    camera.updateProjectionMatrix()
-    // 가로 화면은 나란히, 세로 화면은 위아래로 놓습니다.
+    shadowPose = -1
+    const ratio = renderer.getPixelRatio()
+    mask.setSize(w * ratio, h * ratio)
+    outline.material.uniforms.size.value.set(w * ratio, h * ratio)
+    outline.material.uniforms.ratio.value = ratio
     const tall = camera.aspect < 1
-    home.mac.set(tall ? 0 : -14, 0, tall ? -15 : 3)
-    home.paper.set(tall ? 1 : 17.5, 0, tall ? 19 : 4)
-    plate.position.set(tall ? 0 : -13, 0, tall ? -37 : -19)
+    home.mac.set(tall ? 15 : 3, 0, tall ? -2 : 4)
+    home.paper.set(tall ? -18 : -39, 0, tall ? 6 : 6)
+    plate.position.set(tall ? 0 : -2, 0, -21)
+    // 왼쪽 앞에서 비스듬히 내려다봅니다. 창이 좁아지면 책상이 들어오도록 물러납니다.
+    const far = tall ? Math.max(170, 112 / camera.aspect) : Math.max(222, 368 / camera.aspect)
+    room.look.set(tall ? 0 : 8, tall ? -8 : -14, 0)
+    room.from.set(tall ? -0.24 : -0.52, tall ? 0.7 : 0.56, 1).setLength(far)
+    room.fov = tall ? 40 : 36
     startDist = tall ? Math.max(135, 80 / camera.aspect) : Math.max(96, 148 / camera.aspect)
     air.mac.copy(VIEW).setLength(startDist * (tall ? 0.01 : 0.13))
     // 세로로 긴 종이는 힌트와 겹치지 않게 조금 멀리, 위로 띄웁니다.
@@ -720,7 +710,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       const up = float[key] * (1 - settle[key])
       const bob = calm ? 0 : Math.sin(now / 1250) * 0.55 * up
       object.position.copy(home[key]).lerp(air[key], up)
-      object.position.y += lift[key] * (1 - up) * (1 - settle[key]) * (key === 'mac' ? 1.3 : 0) + bob
+      object.position.y += lift[key] * (1 - up) * (1 - settle[key]) * (key === 'mac' ? 1.2 : 0.8) + bob
       object.quaternion.copy(spin[key]).multiply(REST[key])
       object.quaternion.slerp(IDENTITY, settle[key])
       object.scale.setScalar(1 + lift[key] * 0.04 * (1 - settle[key]))
@@ -735,18 +725,14 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     }
     lid.rotation.x = Math.PI / 2 - lid01 * (Math.PI / 2 + 0.3)
     displayMat.color.setScalar(glow)
+    // 닫혀 있을 때는 보이지 않는 안쪽을 그리지 않습니다.
+    keyboard.visible = pad.visible = padTop.visible = lid01 > 0
     for (const [i, sheet] of papers.children.entries()) {
       // 종이는 부채처럼 조금 펼쳐집니다.
       const o = SHEETS[i]
       sheet.position.set(o.x * (1 + lift.paper * 0.45), 0.05 + i * (0.07 + lift.paper * 0.4), o.z)
       sheet.rotation.z = o.turn * (1 + lift.paper * 0.4)
     }
-
-    // 강조: 주변이 어두워지고 고른 오브제에 조명이 비칩니다.
-    const emphasis = Math.max(lift.mac, lift.paper) * (1 - solo)
-    spot.intensity = emphasis * 3.4
-    spot.target.position.copy(model.position).lerp(papers.position, lift.paper / (lift.mac + lift.paper + 1e-6))
-    spot.position.copy(spot.target.position).add(tmp.set(-6, 62, 12))
 
     const look = new THREE.Vector3().lerp(tmp.copy(home.mac).setY(6), turn)
     const openDist = Math.max(78, 82 / Math.min(camera.aspect, 1.4))
@@ -756,7 +742,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       .normalize()
       .multiplyScalar(THREE.MathUtils.lerp(startDist, openDist, turn))
       .add(look)
-    const fill = (h: number, w: number) => Math.min(h, w / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)
+    const fill = (h: number, w: number) => Math.min(h, w / camera.aspect) / 2 / Math.tan((STAGE_FOV * Math.PI) / 360)
     if (zoom > 0) {
       // 화면 정면으로 다가가 브라우저를 가득 채웁니다.
       display.updateWorldMatrix(true, false)
@@ -770,6 +756,17 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       look.lerp(page, read)
       camera.position.lerp(page.clone().add(new THREE.Vector3(0, fill(PAPER_H, PAPER_W) * 1.25, 4)), read)
     }
+    if (solo < 0.999) {
+      // 방의 시점에서 무대의 시점으로 다가갑니다.
+      sway.x = THREE.MathUtils.damp(sway.x, calm ? 0 : pointer.x, 2.5, dt)
+      sway.y = THREE.MathUtils.damp(sway.y, calm ? 0 : pointer.y, 2.5, dt)
+      const from = room.from.clone().applyAxisAngle(Y, -sway.x * 0.07)
+      from.y *= 1 + sway.y * 0.07
+      camera.position.lerpVectors(from.add(room.look), camera.position.clone(), solo)
+      look.lerpVectors(room.look, look.clone(), solo)
+    }
+    camera.fov = THREE.MathUtils.lerp(room.fov, STAGE_FOV, solo)
+    camera.updateProjectionMatrix()
     camera.lookAt(look)
 
     // 힌트는 오브제가 자리를 잡은 뒤 나타나고, 끄는 동안에는 물러나며, 열리면 사라집니다.
@@ -785,30 +782,46 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     }
 
     renderer.clear()
-    renderer.shadowMap.needsUpdate = true
     if (solo < 0.995) {
-      sun.color.set(SUNLIGHT)
-      sun.intensity = 2.6 - emphasis * 1.1
+      // 방의 그림자는 오브제가 움직일 때만 다시 계산합니다.
+      const pose = lift.mac + lift.paper * 2 + solo * 4
+      if (Math.abs(pose - shadowPose) > 0.0005) {
+        renderer.shadowMap.needsUpdate = true
+        shadowPose = pose
+      }
+      day.intensity = 2.7
       scene.environment = env.texture
-      scene.environmentIntensity = 0.8 - emphasis * 0.35
+      scene.environmentIntensity = 0.5
       scene.environmentRotation.set(0, 0, 0)
       camera.layers.set(0)
       renderer.render(scene, camera)
+      for (const key of ['mac', 'paper'] as const) {
+        const amount = lift[key] * (1 - THREE.MathUtils.smoothstep(solo, 0, 0.3))
+        if (amount < 0.01) continue
+        camera.layers.set(LAYER[key])
+        scene.overrideMaterial = white
+        renderer.setRenderTarget(mask)
+        renderer.clear()
+        renderer.render(scene, camera)
+        renderer.setRenderTarget(null)
+        scene.overrideMaterial = null
+        outline.material.uniforms.amount.value = amount
+        renderer.render(outlineScene, backdropCamera)
+      }
     }
     if (solo > 0.005) {
       backdrop.material.opacity = solo < 0.995 ? solo : 1
       renderer.render(backdropScene, backdropCamera)
       renderer.clearDepth()
-      // 테이블 조명이 꺼진 다음 스튜디오 조명이 들어옵니다. 빛은 표면을 훑고 지나가 제자리에 멈춥니다.
+      // 방의 조명이 꺼진 다음 스튜디오 조명이 들어옵니다. 빛은 표면을 훑고 지나가 제자리에 멈춥니다.
       const off = 1 - THREE.MathUtils.smoothstep(solo, 0, 0.42)
       const on = THREE.MathUtils.smoothstep(solo, 0.42, 1)
       const paper = soloTarget === 'paper'
       scene.environment = off > 0 ? env.texture : studio.texture
       scene.environmentIntensity = off > 0 ? off * 0.6 : on * (paper ? 0.9 : 1.15)
       sun.intensity = off * 1.8 + on * (paper ? 2.5 : 0.35)
-      spot.intensity = 0
       scene.environmentRotation.set(0, calm ? -1.2 : -1.2 - 1.1 * (1 - ease(clamp01(heldFor / 3.4))), 0)
-      sun.color.set('#fff')
+      renderer.shadowMap.needsUpdate = true
       camera.layers.set(LAYER[soloTarget])
       camera.layers.enable(HINT_LAYER)
       renderer.render(scene, camera)
@@ -858,6 +871,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   }
   const move = (e: PointerEvent) => {
     if (picked || !e.isPrimary) return
+    if (e.pointerType === 'mouse') pointer.set((e.offsetX / host.clientWidth) * 2 - 1, 1 - (e.offsetY / host.clientHeight) * 2)
     if (drag) {
       const dx = e.clientX - drag.x
       const dy = e.clientY - drag.y
@@ -931,11 +945,18 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()
-        o.material.map?.dispose()
-        o.material.dispose()
+        for (const material of [o.material].flat()) {
+          material.map?.dispose()
+          material.dispose()
+        }
       })
       backdrop.geometry.dispose()
       backdrop.material.dispose()
+      mask.dispose()
+      white.dispose()
+      outline.geometry.dispose()
+      outline.material.dispose()
+      day.shadow.map?.dispose()
       sun.shadow.map?.dispose()
       env.dispose()
       studio.dispose()
