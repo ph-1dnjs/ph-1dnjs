@@ -19,8 +19,8 @@ export const Chevron = ({ right = false }) => (
     <path d={right ? 'M7.5 4l6 6-6 6' : 'M12.5 4l-6 6 6 6'} />
   </Line>
 )
-export const BackArrow = () => (
-  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+export const BackArrow = ({ size = 26 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5" />
   </svg>
 )
@@ -28,6 +28,12 @@ export const SearchGlyph = ({ size = 18 }: { size?: number }) => (
   <Line size={size}>
     <circle cx="8.5" cy="8.5" r="5.5" />
     <path d="M12.7 12.7L17 17" />
+  </Line>
+)
+/** 열린 문 */
+export const DoorGlyph = () => (
+  <Line>
+    <path d="M2 16.8h7M16 16.8h2M9 3.4H6.3A1.3 1.3 0 0 0 5 4.7v12.1M9 3.2v14.2l7-1.4V5L10.4 2.3A1 1 0 0 0 9 3.2zM12 10.2v.6" />
   </Line>
 )
 export const SaveGlyph = () => (

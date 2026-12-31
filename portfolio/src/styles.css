@@ -335,19 +335,17 @@ h2 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 
 /* 이력서 */
 main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; }
-.aside { position: fixed; top: 34px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #77777d; cursor: pointer; transition: color .2s, background .2s; }
-.aside:is(:hover, :focus-visible) { color: var(--ink); background: #0000000d; }
-.aside span { position: absolute; top: 100%; font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
-.aside:is(:hover, :focus-visible) span { opacity: 1; }
-/* 종이 옆 여백에 붙입니다. */
-.back-to-mac { right: calc(50% + 446px); }
-.save { left: calc(50% + 446px); }
-@media (max-width: 1010px) {
+.aside { position: fixed; top: 12px; right: 14px; z-index: 1; display: flex; }
+.aside button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: #77777d; cursor: pointer; transition: color .2s, background .2s; }
+.aside svg { width: 18px; height: 18px; }
+.aside button:is(:hover, :focus-visible) { color: var(--ink); background: #0000000d; }
+.aside span { position: absolute; top: calc(100% + 2px); right: 6px; font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.aside button:is(:hover, :focus-visible) span { opacity: 1; }
+@media (max-width: 1040px) {
   /* 여백이 없는 화면에서는 종이 위에 두고, 읽기 시작하면 함께 올라가 사라지게 합니다. */
   main.resume { padding-top: 56px; }
-  .aside { position: absolute; top: 6px; }
-  .back-to-mac { right: auto; left: 10px; }
-  .save { left: auto; right: 10px; }
+  .aside { position: absolute; top: 6px; right: 10px; }
+  .aside button { width: 44px; height: 44px; }
   .aside span { display: none; }
 }
 .resume article { max-width: 860px; margin: 0 auto; padding: clamp(24px, 6vw, 64px); background: #fff; box-shadow: 0 6px 30px #0002; }

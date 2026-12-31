@@ -1,26 +1,31 @@
 import { useEffect } from 'react'
 import { content } from './content.ts'
-import { Chevron, SaveGlyph } from './icons.tsx'
+import { BackArrow, DoorGlyph, SaveGlyph } from './icons.tsx'
 import { has } from './types.ts'
 import { Links, Metrics, Rows, T, Tags, textRow } from './ui.tsx'
 
-/** 같은 내용을 한 줄기로 읽는 화면. 인쇄하면 제출용 PDF가 됩니다. */
-export const Resume = ({ onDesktop }: { onDesktop: () => void }) => {
+/**
+ * 같은 내용을 한 줄기로 읽는 화면. 인쇄하면 제출용 PDF가 됩니다.
+ * 맥북에서 열었으면 맥북으로 돌아가고, 바로 들어왔으면 첫 화면으로 나갑니다.
+ */
+export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => void }) => {
   const { profile, projects, jobs, skills, education, contact } = content
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
   return (
     <main className="resume">
-      {/* 읽는 데 방해되지 않게 종이 바깥 여백에 아이콘만 둡니다. */}
-      <a className="aside back-to-mac" href="#about" aria-label="맥북으로 돌아가기" onClick={onDesktop}>
-        <Chevron />
-        <span>맥북</span>
-      </a>
-      <button type="button" className="aside save" aria-label="PDF로 저장" onClick={() => window.print()}>
-        <SaveGlyph />
-        <span>PDF로 저장</span>
-      </button>
+      {/* 읽는 데 방해되지 않게 오른쪽 위에 아이콘만 둡니다. */}
+      <div className="aside">
+        <button type="button" className="leave" aria-label={fromMac ? '맥북으로 돌아가기' : '나가기'} onClick={onLeave}>
+          {fromMac ? <BackArrow size={19} /> : <DoorGlyph />}
+          <span>{fromMac ? '뒤로' : '나가기'}</span>
+        </button>
+        <button type="button" className="save" aria-label="PDF로 저장" onClick={() => window.print()}>
+          <SaveGlyph />
+          <span>PDF로 저장</span>
+        </button>
+      </div>
       <article>
         <header>
           <h1>{profile.name}</h1>
