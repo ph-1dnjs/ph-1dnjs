@@ -1,6 +1,7 @@
 import { type ComponentType, type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { About, Career, Contact, Notes, Projects, Skills } from './apps.tsx'
 import { content } from './content.ts'
+import { glass } from './glass.ts'
 import { Apple, AppIcon, Avatar, Battery, Chevron, Folder, type IconName, PdfFile, SearchGlyph, Wifi } from './icons.tsx'
 import { go } from './route.ts'
 import { flashScrollbar } from './scrollbar.ts'
@@ -77,6 +78,9 @@ const Clock = () => {
   )
 }
 
+// 글자가 적은 표면은 맑게, 많은 표면은 조금 더 흐리게 둡니다.
+const panelGlass = (el: HTMLElement | null) => (el ? glass(el, { blur: 9 }) : undefined)
+
 type Item = { label: string; key?: string; run: () => void; disabled?: boolean } | '-'
 const Menu = ({ label, items, className }: { label: ReactNode; items: Item[]; className?: string }) => {
   const [open, setOpen] = useState(false)
@@ -106,7 +110,7 @@ const Menu = ({ label, items, className }: { label: ReactNode; items: Item[]; cl
         {label}
       </button>
       {open && (
-        <ul>
+        <ul ref={panelGlass}>
           {items.map((item, i) =>
             item === '-' ? (
               <li key={i} className="sep" />
@@ -145,7 +149,11 @@ const Spotlight = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     const el = ref.current!
     el.showModal()
-    return () => el.close()
+    const clear = glass(el, { blur: 16, bezel: 26, strength: 70 })
+    return () => {
+      clear()
+      el.close()
+    }
   }, [])
   const q = query.trim().toLowerCase()
   const found = TARGETS.filter((t) => `${t.label} ${t.hint} ${t.route}`.toLowerCase().includes(q))
@@ -227,6 +235,10 @@ const Window = ({ win, z, active, onChange, onFront, onClose, onHide }: WindowPr
     if (active && ref.current) flashScrollbar(ref.current)
   }, [active, sub])
 
+  // 옆 막대가 있는 창과 소개 창만 배경이 비칩니다.
+  const clear = app.side > 0 || app.id === 'about'
+  useEffect(() => (clear ? glass(ref.current!, { blur: 26, bezel: 26, strength: 80 }) : undefined), [clear])
+
   const down = (e: PointerEvent) => {
     if (max || (e.target as Element).closest('button, a')) return
     grab.current = { dx: e.clientX - x, dy: e.clientY - y }
@@ -290,6 +302,7 @@ const Window = ({ win, z, active, onChange, onFront, onClose, onHide }: WindowPr
 
 const Dock = ({ items }: { items: { route: string; id: IconName; label: string; running: boolean; active: boolean }[] }) => {
   const ref = useRef<HTMLElement>(null)
+  useEffect(() => glass(ref.current!, { blur: 2.5, bezel: 24, strength: 64 }), [])
   // 커서와 가까운 아이콘일수록 커집니다.
   const magnify = (x: number | null) => {
     for (const el of ref.current!.querySelectorAll('a')) {
@@ -420,7 +433,7 @@ export const Desktop = ({ route, onShutDown }: { route: string; onShutDown: () =
       </nav>
 
       {notice && (
-        <div className="notice">
+        <div className="notice" ref={panelGlass}>
           <a href="#about">
             <Avatar />
             <span>
