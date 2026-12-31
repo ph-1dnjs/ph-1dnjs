@@ -11,7 +11,7 @@ import { content } from './content.ts'
 import { APPLE_PATH } from './icons.tsx'
 import { buildRoom } from './room.ts'
 import { canvasTexture, flat, roundRect, slab } from './shapes.ts'
-import { createSketch } from './sketch.ts'
+import { createMark } from './mark.ts'
 import { isTodo, type Text } from './types.ts'
 
 const W = 31.26
@@ -529,8 +529,8 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const backdropCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)
   renderer.autoClear = false
 
-  // 호버 표시: 오브제의 오른쪽 위 모서리에 손그림을 붙입니다. 모서리는 각 모델 안의 좌표입니다.
-  const sketches = { mac: createSketch(host), paper: createSketch(host) }
+  // 호버 표시: 오브제의 오른쪽 위 모서리에 짧은 선 세 개를 붙입니다. 모서리는 각 모델 안의 좌표입니다.
+  const marks = { mac: createMark(host), paper: createMark(host) }
   const CORNER = { mac: new THREE.Vector3(-W / 2, 1.6, D / 2), paper: new THREE.Vector3(PAPER_W / 2 + 1, 0.4, -PAPER_H / 2) }
 
   // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 놓여 있을 때는 움직이지 않는 상자로 커서를 판정합니다.
@@ -745,10 +745,10 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
 
     for (const key of ['mac', 'paper'] as const) {
       const on = active === key && !held && !picked && solo < 0.15
-      sketches[key].show(on)
+      marks[key].show(on)
       if (!on) continue
       const at = objects[key].localToWorld(tmp.copy(CORNER[key])).project(camera)
-      sketches[key].place(((at.x + 1) / 2) * host.clientWidth, ((1 - at.y) / 2) * host.clientHeight)
+      marks[key].place(((at.x + 1) / 2) * host.clientWidth, ((1 - at.y) / 2) * host.clientHeight)
     }
 
     renderer.clear()
@@ -909,8 +909,8 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       })
       backdrop.geometry.dispose()
       backdrop.material.dispose()
-      sketches.mac.remove()
-      sketches.paper.remove()
+      marks.mac.remove()
+      marks.paper.remove()
       day.shadow.map?.dispose()
       sun.shadow.map?.dispose()
       env.dispose()

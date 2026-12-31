@@ -19,6 +19,11 @@ export const Chevron = ({ right = false }) => (
     <path d={right ? 'M7.5 4l6 6-6 6' : 'M12.5 4l-6 6 6 6'} />
   </Line>
 )
+export const BackArrow = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5" />
+  </svg>
+)
 export const SearchGlyph = ({ size = 18 }: { size?: number }) => (
   <Line size={size}>
     <circle cx="8.5" cy="8.5" r="5.5" />

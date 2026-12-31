@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { content } from './content.ts'
+import { BackArrow } from './icons.tsx'
 import { go } from './route.ts'
 import type { Scene3D, Target } from './scene3d.ts'
 import wallpaper from './wallpaper.jpg'
@@ -13,6 +14,7 @@ const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-22, 0], ArrowRig
 /** 첫 화면: 테이블 위의 맥북(데스크탑으로), 종이(이력서로), 명패 */
 export const Intro = ({ onOpened }: { onOpened: () => void }) => {
   const host = useRef<HTMLDivElement>(null)
+  const controls = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene3D | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'opening' | 'failed'>('loading')
   const [held, setHeld] = useState<Target | null>(null)
@@ -54,6 +56,11 @@ export const Intro = ({ onOpened }: { onOpened: () => void }) => {
     e.preventDefault()
     scene.current?.rotate(...arrow)
   }
+  const putDown = () => {
+    // 누른 버튼이 사라지므로 초점을 들고 있던 오브제의 버튼으로 돌려놓습니다.
+    controls.current?.querySelectorAll('button')[held === 'mac' ? 0 : 1].focus()
+    scene.current?.release()
+  }
   // 화면에는 보이지 않지만 키보드와 화면 낭독기로도 같은 조작을 할 수 있게 하는 버튼입니다.
   const control = (target: Target) => (
     <button
@@ -69,10 +76,15 @@ export const Intro = ({ onOpened }: { onOpened: () => void }) => {
     <main className={`intro ${state}`} onKeyDown={onKeyDown}>
       <h1 className="sr-only">{nameplate}의 포트폴리오</h1>
       <div className="model" ref={host} />
-      <div className={state === 'failed' ? 'fallback' : 'sr-only'}>
+      <div className={state === 'failed' ? 'fallback' : 'sr-only'} ref={controls}>
         {control('mac')}
         {control('paper')}
       </div>
+      {held && state === 'ready' && (
+        <button type="button" className="put-down" aria-label="책상으로 돌아가기" onClick={putDown}>
+          <BackArrow />
+        </button>
+      )}
     </main>
   )
 }
