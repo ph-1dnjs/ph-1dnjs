@@ -343,6 +343,56 @@ const buildNameplate = (label: string) => {
   return group
 }
 
+/**
+ * 떠 있는 오브제 앞을 감싸는 고리 모양 힌트. 왼쪽은 DRAG(회전), 오른쪽은 CLICK(열기)입니다.
+ * 글자는 고리의 곡면에 새겨져 가장자리로 갈수록 뒤로 휘어 들어갑니다.
+ */
+const HINT_RADIUS = 20.5
+const buildHint = () => {
+  const arc = 2.3
+  // 글자보다 넉넉하게 잡아, 조금 빗나가도 힌트를 누른 것으로 봅니다.
+  const band = 7
+  const width = 3200
+  const height = Math.round((width * band) / (HINT_RADIUS * arc))
+  const map = canvasTexture(width, height, (c) => {
+    c.font = '500 118px "Pretendard Variable", "Helvetica Neue", sans-serif'
+    c.textBaseline = 'middle'
+    c.fillStyle = '#fff'
+    const gap = 46
+    const word = (text: string, center: number) => {
+      const letters = [...text].map((char) => ({ char, w: c.measureText(char).width }))
+      const total = letters.reduce((sum, l) => sum + l.w + gap, -gap)
+      let x = center - total / 2
+      for (const { char, w } of letters) {
+        c.fillText(char, x, height / 2 + 6)
+        x += w + gap
+      }
+      return total / 2
+    }
+    const offset = 560
+    const left = width / 2 - offset - word('DRAG', width / 2 - offset)
+    const right = width / 2 + offset + word('CLICK', width / 2 + offset)
+    // 글자 바깥으로 고리가 가늘게 이어지다가 사라집니다.
+    const line = (from: number, to: number) => {
+      const fade = c.createLinearGradient(from, 0, to, 0)
+      fade.addColorStop(0, '#ffffff8c')
+      fade.addColorStop(1, '#ffffff00')
+      c.fillStyle = fade
+      c.fillRect(Math.min(from, to), height / 2 - 1.5, Math.abs(to - from), 3)
+    }
+    line(left - 80, 0)
+    line(right + 80, width)
+    line(width / 2, width / 2 - 110)
+    line(width / 2, width / 2 + 110)
+  })
+  const hint = new THREE.Mesh(
+    new THREE.CylinderGeometry(HINT_RADIUS, HINT_RADIUS, band, 96, 1, true, -arc / 2, arc),
+    new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+  )
+  hint.visible = false
+  return hint
+}
+
 const buildTable = () => {
   // 항상 같은 무늬가 나오도록 고정된 난수를 씁니다.
   let seed = 7
@@ -522,12 +572,15 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
 
   const papers = buildPapers()
   const plate = buildNameplate(nameplate)
-  scene.add(papers, plate)
+  const hint = buildHint()
+  scene.add(papers, plate, hint)
 
   // 들어 올린 오브제만 단색 배경 위에 따로 그리기 위한 레이어입니다. 조명은 모두에게 비칩니다.
   const LAYER = { mac: 1, paper: 2 }
   model.traverse((o) => o.layers.enable(LAYER.mac))
   papers.traverse((o) => o.layers.enable(LAYER.paper))
+  const HINT_LAYER = 3
+  hint.layers.set(HINT_LAYER)
   sun.layers.enableAll()
   spot.layers.enableAll()
   const backdrop = new THREE.Mesh(
@@ -558,7 +611,10 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const IDENTITY = new THREE.Quaternion()
   const objects = { mac: model, paper: papers }
   const home = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
-  const air = new THREE.Vector3()
+  const air = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
+  const hintAt = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
+  /** 첫 화면 카메라에서 본 위쪽 */
+  const UP = new THREE.Vector3(0, 0.6, -0.8)
   const lift = { mac: 0, paper: 0 }
   const float = { mac: 0, paper: 0 }
   /** 놓인 자세에서 얼마나 돌아갔는지 */
@@ -571,6 +627,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const show = new THREE.Quaternion()
   const turntable = new THREE.Quaternion()
   const Y = new THREE.Vector3(0, 1, 0)
+  const X = new THREE.Vector3(1, 0, 0)
+  /** 힌트 고리의 앞쪽이 화면 아래로 내려오는 각도 */
+  const HINT_TILT = 0.76
   let heldFor = 0
   const velocity = new THREE.Vector2()
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -599,7 +658,11 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     home.paper.set(tall ? 1 : 17.5, 0, tall ? 19 : 4)
     plate.position.set(tall ? 0 : -13, 0, tall ? -37 : -19)
     startDist = tall ? Math.max(135, 80 / camera.aspect) : Math.max(96, 148 / camera.aspect)
-    air.copy(VIEW).setLength(startDist * (tall ? 0.06 : 0.13))
+    air.mac.copy(VIEW).setLength(startDist * (tall ? 0.01 : 0.13))
+    // 세로로 긴 종이는 힌트와 겹치지 않게 조금 멀리, 위로 띄웁니다.
+    air.paper.copy(VIEW).setLength(tall ? 6 : 5).addScaledVector(UP, tall ? 2 : 3.2)
+    hintAt.mac.copy(air.mac).addScaledVector(UP, tall ? -1 : 1)
+    hintAt.paper.copy(tall ? air.paper : air.mac).addScaledVector(UP, tall ? -8 : 0.3)
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
@@ -656,7 +719,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       const object = objects[key]
       const up = float[key] * (1 - settle[key])
       const bob = calm ? 0 : Math.sin(now / 1250) * 0.55 * up
-      object.position.copy(home[key]).lerp(air, up)
+      object.position.copy(home[key]).lerp(air[key], up)
       object.position.y += lift[key] * (1 - up) * (1 - settle[key]) * (key === 'mac' ? 1.3 : 0) + bob
       object.quaternion.copy(spin[key]).multiply(REST[key])
       object.quaternion.slerp(IDENTITY, settle[key])
@@ -709,6 +772,18 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     }
     camera.lookAt(look)
 
+    // 힌트는 오브제가 자리를 잡은 뒤 나타나고, 끄는 동안에는 물러나며, 열리면 사라집니다.
+    const hintTo = picked || !held || heldFor < 0.9 ? 0 : drag?.moved ? 0.22 : 0.92
+    hint.material.opacity = THREE.MathUtils.damp(hint.material.opacity, hintTo, hintTo ? 4 : 12, dt)
+    hint.visible = hint.material.opacity > 0.01
+    if (!picked && hint.visible) {
+      hint.position.copy(hintAt[soloTarget])
+      hint.quaternion
+        .copy(camera.quaternion)
+        .multiply(turntable.setFromAxisAngle(X, HINT_TILT))
+        .multiply(turntable.setFromAxisAngle(Y, calm ? 0 : Math.sin(now / 1700) * 0.07))
+    }
+
     renderer.clear()
     renderer.shadowMap.needsUpdate = true
     if (solo < 0.995) {
@@ -735,6 +810,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       scene.environmentRotation.set(0, calm ? -1.2 : -1.2 - 1.1 * (1 - ease(clamp01(heldFor / 3.4))), 0)
       sun.color.set('#fff')
       camera.layers.set(LAYER[soloTarget])
+      camera.layers.enable(HINT_LAYER)
       renderer.render(scene, camera)
     }
     if ((zoom === 1 || read === 1) && done) {
@@ -744,9 +820,16 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   }
 
   const ray = new THREE.Raycaster()
+  ray.layers.enable(HINT_LAYER)
+  /** 힌트 글자 위라면 어느 낱말인지 */
+  let word: 'drag' | 'click' | null = null
   const targetAt = (e: PointerEvent): Target | null => {
     const box = host.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera)
+    // 힌트는 오브제보다 앞에 있으므로 먼저 판정합니다. CLICK을 누르면 오브제를 누른 것과 같습니다.
+    const u = held && hint.visible ? ray.intersectObject(hint)[0]?.uv?.x : undefined
+    word = u === undefined || Math.abs(u - 0.5) > 0.32 ? null : u < 0.5 ? 'drag' : 'click'
+    if (word) return held
     return ray.intersectObjects(held ? [hits[held]] : [hits.mac, hits.paper])[0]?.object.userData.target ?? null
   }
   const hold = (target: Target | null) => {
@@ -765,7 +848,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
 
   let drag: { x: number; y: number; t: number; moved: boolean } | null = null
   const cursor = () => {
-    host.style.cursor = picked ? '' : drag?.moved ? 'grabbing' : held ? 'grab' : hovered ? 'pointer' : ''
+    host.style.cursor = picked ? '' : drag?.moved ? 'grabbing' : held ? (word === 'click' ? 'pointer' : 'grab') : hovered ? 'pointer' : ''
   }
   const down = (e: PointerEvent) => {
     if (picked || !e.isPrimary || e.button !== 0) return
@@ -797,7 +880,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     drag = null
     if (tapped && !picked) {
       const target = targetAt(e)
-      if (target) press(target)
+      // DRAG는 끄는 자리이므로 눌러도 열거나 내려놓지 않습니다.
+      if (word === 'drag') touched = true
+      else if (target) press(target)
       else hold(null)
     }
     hovered = e.pointerType === 'mouse' && !picked ? targetAt(e) : null
