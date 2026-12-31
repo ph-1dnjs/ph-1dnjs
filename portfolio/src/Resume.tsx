@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { content } from './content.ts'
+import { Chevron, SaveGlyph } from './icons.tsx'
 import { has } from './types.ts'
 import { Links, Metrics, Rows, T, Tags, textRow } from './ui.tsx'
 
@@ -11,14 +12,15 @@ export const Resume = ({ onDesktop }: { onDesktop: () => void }) => {
   }, [])
   return (
     <main className="resume">
-      <div className="toolbar">
-        <a className="btn" href="#about" onClick={onDesktop}>
-          맥북으로 보기
-        </a>
-        <button type="button" className="btn solid" onClick={() => window.print()}>
-          PDF로 저장
-        </button>
-      </div>
+      {/* 읽는 데 방해되지 않게 종이 바깥 여백에 아이콘만 둡니다. */}
+      <a className="aside back-to-mac" href="#about" aria-label="맥북으로 돌아가기" onClick={onDesktop}>
+        <Chevron />
+        <span>맥북</span>
+      </a>
+      <button type="button" className="aside save" aria-label="PDF로 저장" onClick={() => window.print()}>
+        <SaveGlyph />
+        <span>PDF로 저장</span>
+      </button>
       <article>
         <header>
           <h1>{profile.name}</h1>

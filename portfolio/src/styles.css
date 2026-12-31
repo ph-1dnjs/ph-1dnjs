@@ -34,13 +34,6 @@ svg { display: block; flex: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.btn {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  border: 1.5px solid currentColor; border-radius: 22px; background: none;
-  font-weight: 600; text-decoration: none; cursor: pointer;
-}
-.btn.solid { background: var(--blue); border-color: var(--blue); color: #fff; }
-.btn:hover { text-decoration: underline; text-underline-offset: 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* 아직 채우지 않은 자리 */
@@ -307,8 +300,22 @@ h2 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 .mail-foot p:empty { display: none; }
 
 /* 이력서 */
-main.resume { padding: 0 16px 60px; animation: fade .5s; }
-.toolbar { display: flex; justify-content: space-between; gap: 10px; max-width: 860px; margin: 0 auto; padding: 16px 0; }
+main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; }
+.aside { position: fixed; top: 34px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #77777d; cursor: pointer; transition: color .2s, background .2s; }
+.aside:is(:hover, :focus-visible) { color: var(--ink); background: #0000000d; }
+.aside span { position: absolute; top: 100%; font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.aside:is(:hover, :focus-visible) span { opacity: 1; }
+/* 종이 옆 여백에 붙입니다. */
+.back-to-mac { right: calc(50% + 446px); }
+.save { left: calc(50% + 446px); }
+@media (max-width: 1010px) {
+  /* 여백이 없는 화면에서는 종이 위에 두고, 읽기 시작하면 함께 올라가 사라지게 합니다. */
+  main.resume { padding-top: 56px; }
+  .aside { position: absolute; top: 6px; }
+  .back-to-mac { right: auto; left: 10px; }
+  .save { left: auto; right: 10px; }
+  .aside span { display: none; }
+}
 .resume article { max-width: 860px; margin: 0 auto; padding: clamp(24px, 6vw, 64px); background: #fff; box-shadow: 0 6px 30px #0002; }
 .resume h1 { font-size: 44px; font-weight: 800; }
 .resume section { margin-top: 40px; }
@@ -370,7 +377,7 @@ main.resume { padding: 0 16px 60px; animation: fade .5s; }
 @media print {
   @page { size: A4; margin: 16mm 15mm; }
   body { background: #fff; font-size: 10.5pt; line-height: 1.5; print-color-adjust: exact; }
-  .toolbar { display: none; }
+  .aside { display: none; }
   main.resume, .resume article { padding: 0; max-width: none; box-shadow: none; }
   .resume section { margin-top: 24px; }
   .entry { padding: 12px 0; }

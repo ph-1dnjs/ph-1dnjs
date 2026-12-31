@@ -25,6 +25,11 @@ export const SearchGlyph = ({ size = 18 }: { size?: number }) => (
     <path d="M12.7 12.7L17 17" />
   </Line>
 )
+export const SaveGlyph = () => (
+  <Line>
+    <path d="M10 3v9.5M6.2 8.8L10 12.6l3.8-3.8M3.5 16.5h13" />
+  </Line>
+)
 export const FolderGlyph = () => (
   <Line size={18}>
     <path d="M2.5 15V5.5A1.5 1.5 0 0 1 4 4h3.5L9.5 6H16a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15z" />
