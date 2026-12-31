@@ -11,6 +11,7 @@ import { content } from './content.ts'
 import { APPLE_PATH } from './icons.tsx'
 import { buildRoom } from './room.ts'
 import { canvasTexture, flat, roundRect, slab } from './shapes.ts'
+import { createSketch } from './sketch.ts'
 import { isTodo, type Text } from './types.ts'
 
 const W = 31.26
@@ -388,8 +389,6 @@ const SUNLIGHT = '#fff3e2'
 /** 들어 올린 오브제를 볼 때의 화각 */
 const STAGE_FOV = 28
 const START_YAW = Math.PI - 0.16
-/** 호버한 오브제의 윤곽선 색 */
-const OUTLINE = '#0a84ff'
 
 export type Target = 'mac' | 'paper'
 export type Scene3D = {
@@ -530,42 +529,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const backdropCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)
   renderer.autoClear = false
 
-  // 호버 윤곽선: 오브제를 흰 실루엣으로 따로 그린 뒤, 그 바깥 가장자리에만 색을 입힙니다.
-  const mask = new THREE.WebGLRenderTarget(1, 1, { samples: 4 })
-  const white = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, toneMapped: false })
-  const outline = new THREE.Mesh(
-    new THREE.PlaneGeometry(2, 2),
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      uniforms: { mask: { value: mask.texture }, size: { value: new THREE.Vector2() }, ratio: { value: 1 }, amount: { value: 0 }, tint: { value: new THREE.Color(OUTLINE).convertLinearToSRGB() } },
-      vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: `
-        varying vec2 at;
-        uniform sampler2D mask;
-        uniform vec2 size;
-        uniform float ratio, amount;
-        uniform vec3 tint;
-        float ring(float r) {
-          float sum = 0.;
-          for (int i = 0; i < 20; i++) {
-            float a = float(i) * .314159;
-            sum = max(sum, texture2D(mask, at + vec2(cos(a), sin(a)) * r * ratio / size).r);
-          }
-          return sum;
-        }
-        void main() {
-          float outside = 1. - texture2D(mask, at).r;
-          float line = max(ring(1.2), ring(2.4));
-          float glow = 0.;
-          for (int k = 1; k <= 6; k++) glow += ring(2.4 + float(k) * 2.) / 6.;
-          gl_FragColor = vec4(tint, outside * max(line, glow * .24) * amount);
-        }`,
-    }),
-  )
-  const outlineScene = new THREE.Scene().add(outline)
-  renderer.shadowMap.autoUpdate = false
+  // 호버 표시: 오브제의 오른쪽 위 모서리에 손그림을 붙입니다. 모서리는 각 모델 안의 좌표입니다.
+  const sketches = { mac: createSketch(host), paper: createSketch(host) }
+  const CORNER = { mac: new THREE.Vector3(-W / 2, 1.6, D / 2), paper: new THREE.Vector3(PAPER_W / 2 + 1, 0.4, -PAPER_H / 2) }
 
   // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 놓여 있을 때는 움직이지 않는 상자로 커서를 판정합니다.
   const hitBox = (target: Target, w: number, h: number, d: number) => {
@@ -634,10 +600,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     shadowPose = -1
-    const ratio = renderer.getPixelRatio()
-    mask.setSize(w * ratio, h * ratio)
-    outline.material.uniforms.size.value.set(w * ratio, h * ratio)
-    outline.material.uniforms.ratio.value = ratio
     const tall = camera.aspect < 1
     home.mac.set(tall ? 15 : 3, 0, tall ? -2 : 4)
     home.paper.set(tall ? -18 : -39, 0, tall ? 6 : 6)
@@ -781,6 +743,14 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
         .multiply(turntable.setFromAxisAngle(Y, calm ? 0 : Math.sin(now / 1700) * 0.07))
     }
 
+    for (const key of ['mac', 'paper'] as const) {
+      const on = active === key && !held && !picked && solo < 0.15
+      sketches[key].show(on)
+      if (!on) continue
+      const at = objects[key].localToWorld(tmp.copy(CORNER[key])).project(camera)
+      sketches[key].place(((at.x + 1) / 2) * host.clientWidth, ((1 - at.y) / 2) * host.clientHeight)
+    }
+
     renderer.clear()
     if (solo < 0.995) {
       // 방의 그림자는 오브제가 움직일 때만 다시 계산합니다.
@@ -795,19 +765,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       scene.environmentRotation.set(0, 0, 0)
       camera.layers.set(0)
       renderer.render(scene, camera)
-      for (const key of ['mac', 'paper'] as const) {
-        const amount = lift[key] * (1 - THREE.MathUtils.smoothstep(solo, 0, 0.3))
-        if (amount < 0.01) continue
-        camera.layers.set(LAYER[key])
-        scene.overrideMaterial = white
-        renderer.setRenderTarget(mask)
-        renderer.clear()
-        renderer.render(scene, camera)
-        renderer.setRenderTarget(null)
-        scene.overrideMaterial = null
-        outline.material.uniforms.amount.value = amount
-        renderer.render(outlineScene, backdropCamera)
-      }
     }
     if (solo > 0.005) {
       backdrop.material.opacity = solo < 0.995 ? solo : 1
@@ -952,10 +909,8 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       })
       backdrop.geometry.dispose()
       backdrop.material.dispose()
-      mask.dispose()
-      white.dispose()
-      outline.geometry.dispose()
-      outline.material.dispose()
+      sketches.mac.remove()
+      sketches.paper.remove()
       day.shadow.map?.dispose()
       sun.shadow.map?.dispose()
       env.dispose()

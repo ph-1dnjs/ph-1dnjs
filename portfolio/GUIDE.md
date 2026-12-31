@@ -167,7 +167,8 @@ README에 나온 기능을 보고 고른 후보입니다. 실제로 고민했던
 | `src/content.ts` | **모든 내용** |
 | `src/types.ts` | 각 칸의 의미. 편집기에서 마우스를 올리면 설명이 보입니다 |
 | `src/Intro.tsx` | 첫 화면 |
-| `src/scene3d.ts` | 첫 화면의 3D 장면(Three.js). 맥북, 이력서 종이, 명패와 조작. 첫 화면에서만 내려받습니다. 호버 윤곽선 색은 `OUTLINE` |
+| `src/scene3d.ts` | 첫 화면의 3D 장면(Three.js). 맥북, 이력서 종이, 명패와 조작. 첫 화면에서만 내려받습니다 |
+| `src/sketch.ts` | 호버하면 뜨는 하얀 손그림 표시. 색과 크기는 `styles.css`의 `.sketch` |
 | `src/room.ts` | 첫 화면의 공간. 책상, 칸막이, 시계, 창밖, 의자, 화분, 마우스 |
 | `src/shapes.ts` | 3D 모델들이 함께 쓰는 기본 도형 |
 | `src/glass.ts` | 리퀴드 글라스의 굴절. 색과 테두리는 `styles.css`의 '리퀴드 글라스' 부분에 있습니다 |
