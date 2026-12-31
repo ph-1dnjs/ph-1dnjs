@@ -168,6 +168,7 @@ README에 나온 기능을 보고 고른 후보입니다. 실제로 고민했던
 | `src/types.ts` | 각 칸의 의미. 편집기에서 마우스를 올리면 설명이 보입니다 |
 | `src/Intro.tsx` | 첫 화면 |
 | `src/scene3d.ts` | 테이블, 맥북, 이력서 종이, 명패의 3D 장면(Three.js). 첫 화면에서만 내려받습니다 |
+| `src/scrollbar.ts` | 맥처럼 스크롤할 때만 겹쳐 뜨는 스크롤 막대. 모든 창과 이력서에 함께 적용됩니다 |
 | `src/Desktop.tsx` | 메뉴 막대, Dock, 창, Spotlight(Ctrl 또는 ⌘ + K) |
 | `src/apps.tsx` | 각 창의 내용 |
 | `src/Resume.tsx` | 이력서와 인쇄 |

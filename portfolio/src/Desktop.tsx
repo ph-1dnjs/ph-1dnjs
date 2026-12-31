@@ -3,6 +3,7 @@ import { About, Career, Contact, Notes, Projects, Skills } from './apps.tsx'
 import { content } from './content.ts'
 import { Apple, AppIcon, Avatar, Battery, Chevron, Folder, type IconName, PdfFile, SearchGlyph, Wifi } from './icons.tsx'
 import { go } from './route.ts'
+import { flashScrollbar } from './scrollbar.ts'
 import { isTodo } from './types.ts'
 
 type AppDef = {
@@ -222,6 +223,9 @@ const Window = ({ win, z, active, onChange, onFront, onClose, onHide }: WindowPr
   useEffect(() => {
     if (active && !ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true })
   }, [active])
+  useEffect(() => {
+    if (active && ref.current) flashScrollbar(ref.current)
+  }, [active, sub])
 
   const down = (e: PointerEvent) => {
     if (max || (e.target as Element).closest('button, a')) return
