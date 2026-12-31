@@ -1,19 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { content } from './content.ts'
 import { go } from './route.ts'
 import type { Scene3D, Target } from './scene3d.ts'
 import wallpaper from './wallpaper.jpg'
 
-/** 첫 화면: 테이블 위의 맥북(데스크탑으로)과 종이(이력서로) */
+const NAMES: Record<Target, { hold: string; open: string }> = {
+  mac: { hold: '맥북 들어 올리기', open: '맥북 열기' },
+  paper: { hold: '이력서 들어 올리기', open: '이력서 열기' },
+}
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-22, 0], ArrowRight: [22, 0], ArrowUp: [0, -22], ArrowDown: [0, 22] }
+
+/** 첫 화면: 테이블 위의 맥북(데스크탑으로), 종이(이력서로), 명패 */
 export const Intro = ({ onOpened }: { onOpened: () => void }) => {
   const host = useRef<HTMLDivElement>(null)
-  const mac = useRef<HTMLButtonElement>(null)
-  const paper = useRef<HTMLButtonElement>(null)
   const scene = useRef<Scene3D | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'opening' | 'failed'>('loading')
-  const { name } = content.profile
+  const [held, setHeld] = useState<Target | null>(null)
+  const { name, nameplate = `개발자 ${name}` } = content.profile
 
-  const pick = useCallback(
+  const open = useCallback(
     (target: Target) => {
       const done = target === 'mac' ? onOpened : () => go('resume')
       // 3D를 쓸 수 없거나 움직임을 줄인 환경에서는 바로 이동합니다.
@@ -27,9 +32,7 @@ export const Intro = ({ onOpened }: { onOpened: () => void }) => {
   useEffect(() => {
     let alive = true
     import('./scene3d.ts')
-      .then((m) =>
-        alive ? m.createScene({ host: host.current!, wallpaper, name, labels: { mac: mac.current!, paper: paper.current! }, onPick: pick }) : null,
-      )
+      .then((m) => (alive ? m.createScene({ host: host.current!, wallpaper, name, nameplate, onHold: setHeld, onOpen: open }) : null))
       .then((s) => {
         if (!s) return
         if (!alive) return s.dispose()
@@ -42,26 +45,34 @@ export const Intro = ({ onOpened }: { onOpened: () => void }) => {
       scene.current?.dispose()
       scene.current = null
     }
-  }, [name, pick])
+  }, [name, nameplate, open])
 
-  const control = (target: Target) => ({
-    type: 'button' as const,
-    className: 'tag',
-    onClick: () => pick(target),
-    onFocus: () => scene.current?.focus(target),
-    onBlur: () => scene.current?.focus(null),
-  })
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') scene.current?.release()
+    const arrow = ARROWS[e.key]
+    if (!arrow || !held) return
+    e.preventDefault()
+    scene.current?.rotate(...arrow)
+  }
+  // 화면에는 보이지 않지만 키보드와 화면 낭독기로도 같은 조작을 할 수 있게 하는 버튼입니다.
+  const control = (target: Target) => (
+    <button
+      type="button"
+      onClick={() => (scene.current ? scene.current.press(target) : open(target))}
+      onFocus={(e) => e.currentTarget.matches(':focus-visible') && scene.current?.focus(target)}
+      onBlur={() => scene.current?.focus(null)}
+    >
+      {held === target || state === 'failed' ? NAMES[target].open : NAMES[target].hold}
+    </button>
+  )
   return (
-    <main className={`intro ${state}`}>
-      <h1 className="sr-only">{name}의 포트폴리오</h1>
+    <main className={`intro ${state}`} onKeyDown={onKeyDown}>
+      <h1 className="sr-only">{nameplate}의 포트폴리오</h1>
       <div className="model" ref={host} />
-      {/* 이름표이면서, 키보드와 화면 낭독기를 위한 실제 버튼입니다. */}
-      <button ref={mac} {...control('mac')}>
-        맥북 열기
-      </button>
-      <button ref={paper} {...control('paper')}>
-        이력서 보기
-      </button>
+      <div className={state === 'failed' ? 'fallback' : 'sr-only'}>
+        {control('mac')}
+        {control('paper')}
+      </div>
     </main>
   )
 }

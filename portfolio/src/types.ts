@@ -65,6 +65,8 @@ export type Content = {
   profile: {
     name: string
     role: string
+    /** 첫 화면 책상 명패의 글자. 적지 않으면 '개발자 이름'으로 새겨집니다. */
+    nameplate?: string
     intro: string
     /** 이력서 첫머리에 들어가는 3줄 요약 */
     summary: Text[]

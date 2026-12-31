@@ -42,17 +42,10 @@ svg { display: block; flex: none; }
 
 /* 첫 화면 */
 .intro { position: relative; height: 100svh; overflow: hidden; background: linear-gradient(#efe9e1, #d8cdbf); }
-.model { position: absolute; inset: 0; animation: fade .8s; }
+.model { position: absolute; inset: 0; touch-action: none; animation: fade .8s; }
 .model canvas { display: block; width: 100%; height: 100%; }
-/* 이름표는 3D 오브제 바로 앞에 놓이고, 누르기는 오브제가 받습니다. */
-.tag {
-  position: absolute; top: 0; left: 0; padding: 7px 16px; border: 0; border-radius: 20px; opacity: 0; pointer-events: none;
-  background: #fffffff0; box-shadow: 0 6px 20px #0005; font-weight: 600; white-space: nowrap; transform: translate(-50%, 6px); transition: opacity .18s, transform .18s;
-}
-.tag.on { opacity: 1; transform: translate(-50%, 0); }
-@media (hover: none) { .ready .tag { opacity: 1; transform: translate(-50%, 0); } }
-.failed { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; }
-.failed .tag { position: static; opacity: 1; transform: none; pointer-events: auto; min-height: 44px; }
+.fallback { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; }
+.fallback button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #fff; font-weight: 600; }
 
 /* 데스크탑 */
 .desktop { position: fixed; inset: 0; overflow: hidden; background: #4b56d6 url('./wallpaper.jpg') center / cover; font-size: 15px; line-height: 1.6; }

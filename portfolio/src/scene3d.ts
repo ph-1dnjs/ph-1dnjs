@@ -1,7 +1,8 @@
 /*
  * 14인치 맥북 프로 비율(31.26 × 22.12cm)로 만든 3D 모델. 단위는 cm입니다.
  * 외부 모델 파일 없이 코드로 만들어서 내려받을 것이 없습니다.
- * 첫 화면은 테이블 위에 맥북과 이력서 종이가 놓인 장면입니다.
+ * 첫 화면은 테이블 위에 맥북, 이력서 종이, 명패가 놓인 장면입니다.
+ * 오브제를 누르면 떠올라 돌려 볼 수 있고, 떠 있을 때 다시 누르면 열립니다.
  */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -283,12 +284,60 @@ const buildPapers = () => {
       pos.setZ(k, corner ** 2 * (0.35 + i * 0.22))
     }
     geo.computeVertexNormals()
-    const sheet = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: printPage(s.page), color: ['#a39e96', '#b0aba3', '#bdb9b1', '#d2cfc9'][i], roughness: 0.95, side: THREE.DoubleSide }))
+    const sheet = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: printPage(s.page), color: ['#a39e96', '#b0aba3', '#bdb9b1', '#d2cfc9'][i], roughness: 0.95, shadowSide: THREE.DoubleSide }))
+    // 뒤집으면 보이는 빈 뒷면
+    sheet.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#c9c6c0', roughness: 0.95, side: THREE.BackSide })))
     sheet.rotation.set(-Math.PI / 2, 0, s.turn)
     sheet.position.set(s.x, 0.05 + i * 0.07, s.z)
     sheet.castShadow = sheet.receiveShadow = true
     group.add(sheet)
   }
+  return group
+}
+
+/** 책상 명패. 나무 받침에 놋쇠 판을 붙인 모양입니다. */
+const buildNameplate = (label: string) => {
+  const group = new THREE.Group()
+  const width = 25
+  const front = 4.6
+  const height = 5.2
+  const profile = new THREE.Shape()
+  profile.moveTo(-front, 0)
+  profile.lineTo(front * 0.55, 0)
+  profile.lineTo(0, height)
+  profile.closePath()
+  const block = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(profile, { depth: width, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 3 }).translate(0, 0, -width / 2),
+    new THREE.MeshStandardMaterial({ color: '#2e1a10', roughness: 0.45 }),
+  )
+  block.rotation.y = Math.PI / 2
+  block.castShadow = block.receiveShadow = true
+  group.add(block)
+
+  const slope = Math.hypot(front, height)
+  const w = width - 1.6
+  const h = slope - 1.7
+  const face = canvasTexture(1600, Math.round((1600 * h) / w), (c) => {
+    const { width: cw, height: ch } = c.canvas
+    const brass = c.createLinearGradient(0, 0, cw, ch)
+    for (const [stop, color] of [[0, '#c9a25a'], [0.3, '#ecd08f'], [0.55, '#cfa960'], [0.8, '#e6c883'], [1, '#b98f48']] as const) brass.addColorStop(stop, color)
+    c.fillStyle = brass
+    c.fillRect(0, 0, cw, ch)
+    c.strokeStyle = '#6b4a1a'
+    c.lineWidth = 5
+    c.strokeRect(22, 22, cw - 44, ch - 44)
+    c.fillStyle = '#2a1a08'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    let size = 190
+    do c.font = `700 ${size}px "Pretendard Variable", "Apple SD Gothic Neo", sans-serif`
+    while (c.measureText(label).width > cw - 160 && (size -= 6) > 40)
+    c.fillText(label, cw / 2, ch / 2 + 6)
+  })
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: face, color: '#c4c0b8', roughness: 0.75 }))
+  plate.rotation.x = -Math.atan2(front, height)
+  plate.position.set(0, height / 2, front / 2).add(new THREE.Vector3(0, front, height).setLength(0.16))
+  group.add(plate)
   return group
 }
 
@@ -341,12 +390,25 @@ export type Target = 'mac' | 'paper'
 export type Scene3D = {
   /** 키보드로 고른 오브제를 강조합니다. */
   focus: (target: Target | null) => void
+  /** 누르기. 놓여 있으면 떠오르고, 떠 있으면 onOpen을 부릅니다. */
+  press: (target: Target) => void
+  /** 떠 있는 오브제를 돌립니다(픽셀 단위). */
+  rotate: (dx: number, dy: number) => void
+  /** 테이블에 내려놓습니다. */
+  release: () => void
   open: (target: Target, onDone: () => void) => void
   dispose: () => void
 }
-type Options = { host: HTMLElement; wallpaper: string; name: string; labels: Record<Target, HTMLElement>; onPick: (target: Target) => void }
+type Options = {
+  host: HTMLElement
+  wallpaper: string
+  name: string
+  nameplate: string
+  onHold: (target: Target | null) => void
+  onOpen: (target: Target) => void
+}
 
-export const createScene = async ({ host, wallpaper, name, labels, onPick }: Options): Promise<Scene3D> => {
+export const createScene = async ({ host, wallpaper, name, nameplate, onHold, onOpen }: Options): Promise<Scene3D> => {
   const image = new Image()
   image.src = wallpaper
   await Promise.all([image.decode(), document.fonts.ready])
@@ -417,6 +479,13 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
   hinge.position.set(0, BODY - 0.08, -D / 2 + 0.36)
   model.add(hinge)
 
+  for (const x of [-1, 1])
+    for (const z of [-1, 1]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 32), dark)
+      foot.position.set(x * (W / 2 - 2.6), -0.02, z * (D / 2 - 2.4))
+      model.add(foot)
+    }
+
   const { lid, display, displayMat } = buildLid(metal, lockScreen(image, name))
   lid.position.set(0, BODY + 0.05, -D / 2 + 0.3)
   model.add(lid)
@@ -427,9 +496,10 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
   scene.add(model)
 
   const papers = buildPapers()
-  scene.add(papers)
+  const plate = buildNameplate(nameplate)
+  scene.add(papers, plate)
 
-  // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 움직이지 않는 상자로 커서를 판정합니다.
+  // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 놓여 있을 때는 움직이지 않는 상자로 커서를 판정합니다.
   const hitBox = (target: Target, w: number, h: number, d: number) => {
     const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d))
     box.visible = false
@@ -440,10 +510,25 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
   const hits = { mac: hitBox('mac', W, 2.4, D), paper: hitBox('paper', PAPER_W + 4, 0.8, PAPER_H + 2) }
 
   const camera = new THREE.PerspectiveCamera(28, 1, 4, 500)
+  const VIEW = new THREE.Vector3(0, 0.8, 0.6)
+  const REST = {
+    mac: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), START_YAW),
+    paper: new THREE.Quaternion(),
+  }
+  const IDENTITY = new THREE.Quaternion()
+  const objects = { mac: model, paper: papers }
   const home = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
+  const air = new THREE.Vector3()
   const lift = { mac: 0, paper: 0 }
+  const float = { mac: 0, paper: 0 }
+  /** 놓인 자세에서 얼마나 돌아갔는지 */
+  const spin = { mac: new THREE.Quaternion(), paper: new THREE.Quaternion() }
+  const velocity = new THREE.Vector2()
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let touched = false
   let hovered: Target | null = null
   let focused: Target | null = null
+  let held: Target | null = null
   let picked: Target | null = null
   let started = 0
   let last = 0
@@ -458,34 +543,43 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
     camera.updateProjectionMatrix()
     // 가로 화면은 나란히, 세로 화면은 위아래로 놓습니다.
     const tall = camera.aspect < 1
-    home.mac.set(tall ? 0 : -14, 0, tall ? -17 : -1)
-    home.paper.set(tall ? 1 : 17.5, 0, tall ? 17 : 1)
-    startDist = tall ? Math.max(135, 80 / camera.aspect) : Math.max(92, 148 / camera.aspect)
-    hits.mac.position.copy(home.mac).setY(0.8)
-    hits.mac.rotation.y = START_YAW
-    hits.paper.position.copy(home.paper).setY(0.2)
+    home.mac.set(tall ? 0 : -14, 0, tall ? -15 : 3)
+    home.paper.set(tall ? 1 : 17.5, 0, tall ? 19 : 4)
+    plate.position.set(tall ? 0 : -13, 0, tall ? -37 : -19)
+    startDist = tall ? Math.max(135, 80 / camera.aspect) : Math.max(96, 148 / camera.aspect)
+    air.copy(VIEW).setLength(startDist * (tall ? 0.06 : 0.11))
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
   resize()
 
-  const up = new THREE.Vector3(0, 1, 0)
-  const tmp = new THREE.Vector3()
-  const placeLabel = (target: Target) => {
-    tmp.copy(home[target])
-    tmp.z += target === 'mac' ? D / 2 + 1.5 : PAPER_H / 2 + 1.5
-    tmp.project(camera)
-    labels[target].style.translate = `${((tmp.x + 1) / 2) * host.clientWidth}px ${((1 - tmp.y) / 2) * host.clientHeight}px`
+  // 화면 기준으로 돌려서, 어느 방향으로 끌어도 손을 따라옵니다.
+  const turnBy = (dx: number, dy: number) => {
+    if (!held) return
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)
+    const top = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+    spin[held]
+      .premultiply(new THREE.Quaternion().setFromAxisAngle(top, dx * 0.009))
+      .premultiply(new THREE.Quaternion().setFromAxisAngle(right, dy * 0.009))
+      .normalize()
   }
 
+  const tmp = new THREE.Vector3()
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
-    const dt = Math.min(0.05, (now - last) / 1000)
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))
     last = now
-    const active = picked ?? hovered ?? focused
+    const active = picked ?? held ?? hovered ?? focused
     for (const key of ['mac', 'paper'] as const) {
       lift[key] = THREE.MathUtils.damp(lift[key], active === key ? 1 : 0, 9, dt)
-      labels[key].classList.toggle('on', !picked && active === key)
+      if (!picked) float[key] = THREE.MathUtils.damp(float[key], held === key ? 1 : 0, 5, dt)
+      if (!picked && held !== key) spin[key].slerp(IDENTITY, 1 - Math.exp(-6 * dt))
+    }
+    if (held && !picked && !drag?.moved) {
+      // 손을 대기 전에는 천천히 돌아 돌려 볼 수 있음을 알리고, 놓으면 관성으로 멈춥니다.
+      if (!touched && !calm) turnBy(38 * dt, 0)
+      turnBy(velocity.x * dt, velocity.y * dt)
+      velocity.multiplyScalar(Math.exp(-3.5 * dt))
     }
 
     const s = started ? (now - started) / 1000 : 0
@@ -495,24 +589,30 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
     const glow = clamp01((mac - 1.2) / 0.6)
     const zoom = ease(clamp01((mac - 2.15) / 1.25))
     const read = picked === 'paper' ? ease(clamp01(s / 0.9)) : 0
+    const settle = { mac: turn, paper: read }
 
-    // 강조: 살짝 떠올라 커지고, 주변이 어두워지며 조명이 비칩니다.
-    const emphasis = Math.max(lift.mac, lift.paper) * (1 - turn)
-    sun.intensity = 2.6 - emphasis * 1.1
-    scene.environmentIntensity = 0.8 - emphasis * 0.35
-    spot.intensity = emphasis * 3.4
-    spot.target.position.copy(home.mac).lerp(home.paper, lift.paper / (lift.mac + lift.paper + 1e-6))
-    spot.position.copy(spot.target.position).add(tmp.set(-6, 62, 12))
-
-    // 돌아설 때 종이를 스치지 않게 들어 올립니다.
-    model.position.copy(home.mac).setY(lift.mac * 1.3 * (1 - turn) + Math.sin(turn * Math.PI) * 2)
-    model.rotation.y = START_YAW * (1 - turn) - lift.mac * 0.05 * (1 - turn)
-    model.scale.setScalar(1 + lift.mac * 0.04 * (1 - turn))
+    for (const key of ['mac', 'paper'] as const) {
+      const object = objects[key]
+      const up = float[key] * (1 - settle[key])
+      const bob = calm ? 0 : Math.sin(now / 750) * 0.9 * up
+      object.position.copy(home[key]).lerp(air, up)
+      object.position.y += lift[key] * (1 - up) * (1 - settle[key]) * (key === 'mac' ? 1.3 : 0) + bob
+      object.quaternion.copy(spin[key]).multiply(REST[key])
+      object.quaternion.slerp(IDENTITY, settle[key])
+      object.scale.setScalar(1 + lift[key] * 0.04 * (1 - settle[key]))
+      const box = hits[key]
+      if (held === key) {
+        box.position.copy(object.position)
+        box.quaternion.copy(object.quaternion)
+      } else {
+        box.position.copy(home[key]).setY(0.6)
+        box.quaternion.copy(REST[key])
+      }
+    }
+    // 돌아서는 동안 종이나 테이블에 닿지 않게 합니다.
+    model.position.y += Math.sin(turn * Math.PI) * 9
     lid.rotation.x = Math.PI / 2 - lid01 * (Math.PI / 2 + 0.3)
     displayMat.color.setScalar(glow)
-
-    papers.position.copy(home.paper)
-    papers.scale.setScalar(1 + lift.paper * 0.04)
     for (const [i, sheet] of papers.children.entries()) {
       // 종이는 부채처럼 조금 펼쳐집니다.
       const o = SHEETS[i]
@@ -520,15 +620,22 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
       sheet.rotation.z = o.turn * (1 + lift.paper * 0.4)
     }
 
-    const look = new THREE.Vector3(0, 0, 0).lerp(tmp.copy(home.mac).setY(6), turn)
+    // 강조: 주변이 어두워지고 고른 오브제에 조명이 비칩니다.
+    const emphasis = Math.max(lift.mac, lift.paper) * (1 - turn)
+    sun.intensity = 2.6 - emphasis * 1.1
+    scene.environmentIntensity = 0.8 - emphasis * 0.35
+    spot.intensity = emphasis * 3.4
+    spot.target.position.copy(model.position).lerp(papers.position, lift.paper / (lift.mac + lift.paper + 1e-6))
+    spot.position.copy(spot.target.position).add(tmp.set(-6, 62, 12))
+
+    const look = new THREE.Vector3().lerp(tmp.copy(home.mac).setY(6), turn)
     const openDist = Math.max(78, 82 / Math.min(camera.aspect, 1.4))
     camera.position
-      .set(0, 0.8, 0.6)
+      .copy(VIEW)
       .lerp(tmp.set(0, 0.3, 0.95), turn)
       .normalize()
       .multiplyScalar(THREE.MathUtils.lerp(startDist, openDist, turn))
       .add(look)
-    camera.up.copy(up)
     const fill = (h: number, w: number) => Math.min(h, w / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)
     if (zoom > 0) {
       // 화면 정면으로 다가가 브라우저를 가득 채웁니다.
@@ -545,16 +652,11 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
     }
     camera.lookAt(look)
     renderer.render(scene, camera)
-    if (!picked) {
-      placeLabel('mac')
-      placeLabel('paper')
-    }
     if ((zoom === 1 || read === 1) && done) {
       done()
       done = null
     }
   }
-  raf = requestAnimationFrame(frame)
 
   const ray = new THREE.Raycaster()
   const targetAt = (e: PointerEvent): Target | null => {
@@ -562,41 +664,99 @@ export const createScene = async ({ host, wallpaper, name, labels, onPick }: Opt
     ray.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera)
     return ray.intersectObjects([hits.mac, hits.paper])[0]?.object.userData.target ?? null
   }
-  const hover = (target: Target | null) => {
-    hovered = target
-    host.style.cursor = target ? 'pointer' : ''
+  const hold = (target: Target | null) => {
+    if (held === target) return
+    held = target
+    touched = false
+    velocity.set(0, 0)
+    onHold(target)
+  }
+  const press = (target: Target) => {
+    if (picked) return
+    if (held === target) onOpen(target)
+    else hold(target)
+  }
+
+  let drag: { x: number; y: number; t: number; moved: boolean } | null = null
+  const cursor = () => {
+    host.style.cursor = picked ? '' : drag?.moved ? 'grabbing' : held ? 'grab' : hovered ? 'pointer' : ''
+  }
+  const down = (e: PointerEvent) => {
+    if (picked || !e.isPrimary || e.button !== 0) return
+    drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false }
+    velocity.set(0, 0)
+    host.setPointerCapture(e.pointerId)
   }
   const move = (e: PointerEvent) => {
-    if (!picked) hover(targetAt(e))
+    if (picked || !e.isPrimary) return
+    if (drag) {
+      const dx = e.clientX - drag.x
+      const dy = e.clientY - drag.y
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return
+      if (held) {
+        touched = true
+        turnBy(dx, dy)
+        const seconds = Math.max(0.008, (e.timeStamp - drag.t) / 1000)
+        velocity.lerp(new THREE.Vector2(dx / seconds, dy / seconds).clampLength(0, 1400), 0.4)
+      }
+      drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: true }
+    } else hovered = targetAt(e)
+    cursor()
   }
-  const leave = () => hover(null)
-  const click = (e: MouseEvent) => {
-    const target = targetAt(e as PointerEvent)
-    if (target && !picked) onPick(target)
+  const up = (e: PointerEvent) => {
+    if (!drag || !e.isPrimary) return
+    // 멈췄다가 놓으면 관성을 주지 않습니다.
+    if (e.timeStamp - drag.t > 80) velocity.set(0, 0)
+    const tapped = !drag.moved
+    drag = null
+    if (tapped && !picked) {
+      const target = targetAt(e)
+      if (target) press(target)
+      else hold(null)
+    }
+    hovered = e.pointerType === 'mouse' && !picked ? targetAt(e) : null
+    cursor()
   }
+  const cancel = () => {
+    drag = null
+    hovered = null
+    cursor()
+  }
+  host.addEventListener('pointerdown', down)
   host.addEventListener('pointermove', move)
-  host.addEventListener('pointerdown', move)
-  host.addEventListener('pointerleave', leave)
-  host.addEventListener('click', click)
+  host.addEventListener('pointerup', up)
+  host.addEventListener('pointercancel', cancel)
+  host.addEventListener('pointerleave', cancel)
+  raf = requestAnimationFrame(frame)
 
   return {
     focus: (target) => {
       focused = target
     },
+    press,
+    rotate: (dx, dy) => {
+      touched = true
+      velocity.set(0, 0)
+      turnBy(dx, dy)
+    },
+    release: () => hold(null),
     open: (target, onDone) => {
       if (picked) return
-      hover(null)
+      hovered = null
+      velocity.set(0, 0)
       picked = target
       started = performance.now()
       done = onDone
+      cursor()
     },
     dispose: () => {
       cancelAnimationFrame(raf)
       observer.disconnect()
+      host.removeEventListener('pointerdown', down)
       host.removeEventListener('pointermove', move)
-      host.removeEventListener('pointerdown', move)
-      host.removeEventListener('pointerleave', leave)
-      host.removeEventListener('click', click)
+      host.removeEventListener('pointerup', up)
+      host.removeEventListener('pointercancel', cancel)
+      host.removeEventListener('pointerleave', cancel)
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()
