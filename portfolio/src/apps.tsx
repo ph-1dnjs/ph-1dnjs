@@ -1,37 +1,46 @@
-import { useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { content } from './content.ts'
-import { Sparkle } from './pixel.tsx'
-import { has, isTodo, type Case, type Project } from './types.ts'
+import { AppIcon, Avatar, Folder, FolderGlyph, SendGlyph } from './icons.tsx'
+import { has, isTodo, type Case, type Project, type Text } from './types.ts'
 import { Links, Metrics, Rows, T, Tags, textRow } from './ui.tsx'
 
+const plain = (v: Text) => (isTodo(v) ? v.todo : v)
+
+/** '이 Mac에 관하여' 창 */
 export const About = () => {
   const { name, role, intro, summary, facts } = content.profile
   return (
-    <div className="pad about">
-      <div className="portrait">
-        <Sparkle />
-      </div>
-      <div>
-        <h2>{name}</h2>
-        <p className="lead">
-          {role}. {intro}
-        </p>
-        <Rows rows={facts.map((f) => textRow(f.label, f.value))} />
-        <ul className="lines">
-          {summary.filter(has).map((s, i) => (
-            <li key={i}>
-              <T v={s} />
-            </li>
+    <div className="about">
+      <Avatar />
+      <h2>{name}</h2>
+      <p className="sub">{role}</p>
+      <dl className="specs">
+        {facts
+          .filter((f) => has(f.value))
+          .map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>
+                <T v={f.value} />
+              </dd>
+            </div>
           ))}
-        </ul>
-        <div className="actions">
-          <a className="btn solid" href="#projects">
-            프로젝트 보기
-          </a>
-          <a className="btn" href="#resume">
-            이력서 보기
-          </a>
-        </div>
+      </dl>
+      <div className="actions">
+        <a className="push" href="#projects">
+          프로젝트 보기
+        </a>
+        <a className="push" href="#resume">
+          이력서 보기
+        </a>
+      </div>
+      <div className="about-more">
+        <p>{intro}</p>
+        {summary.filter(has).map((s, i) => (
+          <p key={i}>
+            <T v={s} />
+          </p>
+        ))}
       </div>
     </div>
   )
@@ -102,17 +111,21 @@ const ProjectDetail = ({ p }: { p: Project }) => (
   </article>
 )
 
+/** Finder 창 */
 export const Projects = ({ sub }: { sub: string }) => {
   const { projects } = content
-  const current = projects.find((p) => p.id === sub) ?? projects[0]
+  const current = projects.find((p) => p.id === sub)
   const pane = useRef<HTMLDivElement>(null)
   useEffect(() => {
     pane.current?.scrollTo(0, 0)
-  }, [current?.id])
-  if (!current) return null
+  }, [sub])
   return (
-    <div className="finder">
-      <nav aria-label="프로젝트 목록">
+    <div className="split">
+      <nav className="sidebar" aria-label="프로젝트 목록">
+        <a href="#projects" aria-current={current ? undefined : 'page'}>
+          <FolderGlyph />
+          모든 프로젝트
+        </a>
         {(['회사', '개인'] as const).map((kind) => {
           const list = projects.filter((p) => p.kind === kind)
           return (
@@ -121,7 +134,8 @@ export const Projects = ({ sub }: { sub: string }) => {
                 <h3>{kind}</h3>
                 {list.map((p) => (
                   <a key={p.id} href={`#projects-${p.id}`} aria-current={p === current ? 'page' : undefined}>
-                    {isTodo(p.name) ? p.name.todo : p.name}
+                    <FolderGlyph />
+                    {plain(p.name)}
                   </a>
                 ))}
               </div>
@@ -130,22 +144,38 @@ export const Projects = ({ sub }: { sub: string }) => {
         })}
       </nav>
       <div className="pane" ref={pane}>
-        <ProjectDetail p={current} />
+        {current ? (
+          <div className="doc">
+            <ProjectDetail p={current} />
+          </div>
+        ) : (
+          <div className="files">
+            {projects.map((p) => (
+              <a key={p.id} href={`#projects-${p.id}`}>
+                <Folder />
+                <span>{plain(p.name)}</span>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
+/** 캘린더 창 */
 export const Career = () => (
-  <div className="pad">
-    <h2>경력</h2>
-    <ol className="timeline">
+  <div className="calendar">
+    <h2>
+      <strong>경력</strong>
+    </h2>
+    <ol>
       {content.jobs.map((j, i) => (
         <li key={i}>
           <p className="when">
             <T v={j.period} />
           </p>
-          <div>
+          <div className={`event e${i % 3}`}>
             <h3>
               <T v={j.company} />
             </h3>
@@ -174,42 +204,53 @@ export const Career = () => (
           </div>
         </li>
       ))}
-    </ol>
-    {content.education.length > 0 && (
-      <>
-        <h2>학력</h2>
-        <ol className="timeline">
-          {content.education.map((e, i) => (
-            <li key={i}>
-              <p className="when">
-                <T v={e.period} />
+      {content.education.map((e, i) => (
+        <li key={`e${i}`}>
+          <p className="when">
+            <T v={e.period} />
+          </p>
+          <div className="event school">
+            <h3>
+              <T v={e.title} />
+            </h3>
+            {has(e.detail) && (
+              <p>
+                <T v={e.detail} />
               </p>
-              <div>
-                <h3>
-                  <T v={e.title} />
-                </h3>
-                {has(e.detail) && (
-                  <p>
-                    <T v={e.detail} />
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </>
-    )}
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
 )
 
-export const Skills = () => (
-  <div className="pad">
-    <h2>기술</h2>
-    {content.skills.map((g) => (
-      <section key={g.group} className="skill-group">
-        <h3>{g.group}</h3>
+/** 시스템 설정 창 */
+export const Skills = () => {
+  const [index, setIndex] = useState(0)
+  const { name, role } = content.profile
+  const group = content.skills[index]
+  return (
+    <div className="split">
+      <nav className="sidebar" aria-label="기술 분류">
+        <a className="account" href="#about">
+          <Avatar />
+          <span>
+            <strong>{name}</strong>
+            <small>{role}</small>
+          </span>
+        </a>
+        {content.skills.map((g, i) => (
+          <button key={g.group} type="button" aria-current={i === index ? 'page' : undefined} onClick={() => setIndex(i)}>
+            <AppIcon name="skills" />
+            {g.group}
+          </button>
+        ))}
+      </nav>
+      <div className="pane settings">
+        <h2>{group.group}</h2>
         <dl>
-          {g.items.map((s, i) => (
+          {group.items.map((s, i) => (
             <div key={i}>
               <dt>
                 <T v={s.name} />
@@ -220,60 +261,82 @@ export const Skills = () => (
             </div>
           ))}
         </dl>
-      </section>
-    ))}
-  </div>
-)
+      </div>
+    </div>
+  )
+}
 
-export const Notes = () => (
-  <div className="pad">
-    <h2>일하는 방식</h2>
-    {content.principles.map((p, i) => (
-      <section key={i} className="case">
-        <h3>
-          <T v={p.title} />
-        </h3>
+/** 메모 창 */
+export const Notes = () => {
+  const [index, setIndex] = useState(0)
+  const note = content.principles[index]
+  return (
+    <div className="split notes">
+      <nav className="sidebar" aria-label="메모 목록">
+        {content.principles.map((p, i) => (
+          <button key={i} type="button" aria-current={i === index ? 'page' : undefined} onClick={() => setIndex(i)}>
+            <span>
+              <strong>{plain(p.title)}</strong>
+              <small>{plain(p.body)}</small>
+            </span>
+          </button>
+        ))}
+      </nav>
+      <article className="pane">
+        <h2>
+          <T v={note.title} />
+        </h2>
         <p>
-          <T v={p.body} />
+          <T v={note.body} />
         </p>
-      </section>
-    ))}
-  </div>
-)
+      </article>
+    </div>
+  )
+}
 
+/** Mail 작성 창 */
 export const Contact = () => {
   const { message, email, links } = content.contact
-  const [copied, setCopied] = useState<'' | '복사했습니다' | '복사하지 못했습니다. 주소를 직접 선택해 주세요.'>('')
+  const [subject, setSubject] = useState('')
+  const [body, setBody] = useState('')
+  const [status, setStatus] = useState('')
+  const address = isTodo(email) ? '' : email
+  const send = (e: FormEvent) => {
+    e.preventDefault()
+    window.location.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    setStatus('메일 앱을 열었습니다. 열리지 않으면 주소를 복사해 보내 주세요.')
+  }
+  const copy = () =>
+    navigator.clipboard.writeText(address).then(
+      () => setStatus('주소를 복사했습니다.'),
+      () => setStatus('복사하지 못했습니다. 주소를 직접 선택해 주세요.'),
+    )
   return (
-    <div className="pad">
-      <h2>연락</h2>
-      <p className="lead">{message}</p>
-      {has(email) && (
-        <p className="email">
+    <form className="mail" onSubmit={send}>
+      <div className="mail-row">
+        <span>받는 사람:</span>
+        <b>
           <T v={email} />
-        </p>
-      )}
-      {typeof email === 'string' && email && (
-        <div className="actions">
-          <a className="btn solid" href={`mailto:${email}`}>
-            메일 쓰기
-          </a>
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              navigator.clipboard.writeText(email).then(
-                () => setCopied('복사했습니다'),
-                () => setCopied('복사하지 못했습니다. 주소를 직접 선택해 주세요.'),
-              )
-            }
-          >
-            주소 복사
+        </b>
+        {address && (
+          <button type="button" className="push" onClick={copy}>
+            복사
           </button>
-        </div>
-      )}
-      <p role="status">{copied}</p>
-      <Links links={links} />
-    </div>
+        )}
+      </div>
+      <div className="mail-row">
+        <label htmlFor="mail-subject">제목:</label>
+        <input id="mail-subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+      </div>
+      <textarea id="mail-body" aria-label="내용" placeholder={message} value={body} onChange={(e) => setBody(e.target.value)} />
+      <div className="mail-foot">
+        <button type="submit" className="push primary" disabled={!address}>
+          <SendGlyph />
+          메일 앱으로 보내기
+        </button>
+        <Links links={links} />
+        <p role="status">{status}</p>
+      </div>
+    </form>
   )
 }
