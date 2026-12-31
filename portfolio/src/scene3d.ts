@@ -395,7 +395,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   }
   const day = light(SUNLIGHT, 118, 150, 34, 125)
   const sun = light('#fff', -34, 60, -22, 55)
-  scene.add(buildRoom())
+  const place = buildRoom()
+  const [clock, plant] = ['clock', 'plant'].map((name) => place.getObjectByName(name)!)
+  scene.add(place)
 
   const metal = new THREE.MeshStandardMaterial({ color: '#c6c8cb', metalness: 0.92, roughness: 0.36 })
   const model = new THREE.Group()
@@ -523,6 +525,8 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const Y = new THREE.Vector3(0, 1, 0)
   let heldFor = 0
   const velocity = new THREE.Vector2()
+  /** 터치 기기에는 호버가 없으므로 누를 수 있는 오브제를 처음부터 표시합니다. */
+  const touch = matchMedia('(hover: none)').matches
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   let touched = false
   let hovered: Target | null = null
@@ -546,12 +550,16 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     camera.aspect = w / h
     shadowPose = -1
     const tall = camera.aspect < 1
-    home.mac.set(tall ? 15 : 3, 0, tall ? -2 : 4)
-    home.paper.set(tall ? -18 : -39, 0, tall ? 6 : 6)
-    plate.position.set(tall ? 0 : -2, 0, -21)
+    // 세로 화면에서는 폭이 좁으므로 책상 가운데로 모읍니다. 종이는 맥북 앞에 둡니다.
+    home.mac.set(tall ? 6 : 3, 0, tall ? -8 : 4)
+    home.paper.set(tall ? -9 : -39, 0, tall ? 17 : 6)
+    plate.position.set(tall ? -8 : -2, 0, tall ? -27 : -21)
+    plant.position.set(tall ? 30 : 59, 0, tall ? -24 : -17)
+    clock.position.x = tall ? 4 : -52
+    clock.position.y = tall ? 41 : 46
     // 왼쪽 앞에서 비스듬히 내려다봅니다. 창이 좁아지면 책상이 들어오도록 물러납니다.
-    const far = tall ? Math.max(170, 112 / camera.aspect) : Math.max(222, 368 / camera.aspect)
-    room.look.set(tall ? 0 : 8, tall ? -8 : -14, 0)
+    const far = tall ? Math.max(170, 92 / camera.aspect) : Math.max(222, 368 / camera.aspect)
+    room.look.set(tall ? 2 : 8, tall ? 4 : -14, 0)
     room.from.set(tall ? -0.24 : -0.52, tall ? 0.7 : 0.56, 1).setLength(far)
     room.fov = tall ? 40 : 36
     startDist = tall ? Math.max(135, 80 / camera.aspect) : Math.max(96, 148 / camera.aspect)
@@ -678,7 +686,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     hint.show(picked || !held || heldFor < 0.9 ? 'off' : drag?.moved ? 'dim' : 'on')
 
     for (const key of ['mac', 'paper'] as const) {
-      const on = active === key && !held && !picked && solo < 0.15
+      const on = (active ? active === key : touch) && !held && !picked && solo < 0.15
       marks[key].show(on)
       if (!on) continue
       const at = objects[key].localToWorld(tmp.copy(CORNER[key])).project(camera)

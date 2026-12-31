@@ -361,38 +361,82 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
 .brief { margin-top: 18px; }
 .brief h4 { font-size: 17px; }
 
-@media (max-width: 760px) {
-  .window, .window.max { inset: 30px 0 84px !important; width: auto !important; height: auto !important; min-width: 0; max-width: none; max-height: none; border-radius: 0; resize: none; }
+/* 휴대폰: 창은 화면을 채우고, 글은 크게, 누르는 곳은 44px 이상으로 둡니다. */
+@media screen and (max-width: 760px), screen and (max-height: 500px) {
+  .desktop { font-size: 16px; line-height: 1.65; }
+  .menubar { height: 44px; padding: 0 6px; font-size: 16px; }
+  .menubar button { height: 44px; padding: 0 12px; border-radius: 22px; }
+  .menubar > .menu:nth-of-type(3), .app-name, .menubar svg[viewBox='0 0 28 14'], .status time span { display: none; }
+  .apple svg { width: 19px; height: 19px; }
+  .menu ul { top: 46px; }
+  .menu li button { height: 44px; }
+  .status { gap: 6px; }
+  .status time { padding-right: 8px; }
+
+  .window, .window.max { inset: 44px 0 84px !important; width: auto !important; height: auto !important; min-width: 0; min-height: 0; max-width: none; max-height: none; border-radius: 0; resize: none; }
   .window.has-side { background: var(--pane, #fff); }
   .window::after, .sidebar::after { display: none; }
   .window:not(.active) { visibility: hidden; }
+  .window > header { padding-left: 14px; }
+  .title { font-size: 17px; }
   .lights button { width: 44px; height: 44px; margin-left: -10px; }
-  .lights svg { width: 16px; height: 16px; stroke: #000a; }
+  .lights svg { width: 18px; height: 18px; stroke: #000a; }
   .lights button:nth-child(n + 2) { display: none; }
   .has-side .title { padding-left: 0; }
   .window:not(.has-side) .title { margin-right: 48px; }
-  .app-name, .menubar svg[viewBox='0 0 28 14'], .status time span { display: none; }
+  .back { width: 40px; height: 40px; }
+  .back[aria-disabled='true'] { display: none; }
+
   .split { display: flex; flex-direction: column; }
-  .sidebar { flex: none; display: flex; gap: 4px; margin: 0; padding: 4px 10px 8px; border-radius: 0; background: none; box-shadow: none; }
-  .sidebar div { display: flex; flex: none; gap: 4px; }
-  .sidebar h3, .account { display: none !important; }
-  .sidebar :is(a, button) { flex: none; width: auto; min-height: 44px; white-space: nowrap; }
-  .notes .sidebar button { max-width: 200px; }
+  /* 옆 막대는 가로로 넘기는 탭이 됩니다. 오른쪽 끝을 흐려 더 있다는 것을 알립니다. */
+  .sidebar { flex: none; display: flex; gap: 6px; margin: 0; padding: 2px 32px 10px 14px; border-radius: 0; background: none; box-shadow: none; mask: linear-gradient(90deg, #000 calc(100% - 36px), #0000); }
+  .sidebar h3, .account, .projects .sidebar { display: none !important; }
+  .sidebar button { flex: none; width: auto; min-height: 44px; padding: 3px 14px; border-radius: 22px; background: #0000000d; white-space: nowrap; }
+  .sidebar button > svg { display: none; }
+  .notes .sidebar button { max-width: 220px; }
   .notes .sidebar small { display: none; }
   .pane { flex: 1; }
-  .icons { left: 0; right: 0; bottom: auto; flex-flow: row wrap; justify-content: flex-start; padding: 6px; }
-  .icons a { width: calc(25% - 5px); }
+  .doc, .settings, .notes .pane { padding: 20px 20px 36px; }
+  .files { gap: 20px 8px; padding: 24px 12px; }
+  .files a { width: calc((100% - 16px) / 3); font-size: 15px; }
+  .calendar { padding-bottom: 36px; }
+  .calendar ol > li, .settings dl > div { grid-template-columns: 1fr; gap: 6px; }
+  .when { padding: 0; }
+  .push { min-height: 44px; padding: 0 20px; border-radius: 22px; font-size: 16px; }
+  .links a { min-height: 44px; }
+  .content > .about { padding: 0 20px 36px; }
+  .about .avatar { width: 96px; }
+
+  /* 앱 화면은 알아볼 수 있는 크기로 두고 옆으로 넘깁니다. */
+  .shots { padding: 18px; gap: 12px; }
+  .shots.phone { justify-content: safe center; margin-inline: -20px; padding-inline: 20px; border-radius: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 20px; scrollbar-width: none; }
+  .shots.phone img { flex: none; width: min(58%, 230px); scroll-snap-align: start; }
+
+  .icons { top: 54px; left: 0; right: 0; bottom: auto; flex-flow: row wrap; justify-content: flex-start; gap: 10px 0; padding: 6px; }
+  .icons a { width: 25%; }
   .notice { top: auto; bottom: 96px; right: 12px; }
-  .files a { width: calc(33.3% - 10px); }
-  .dock { left: 6px; right: 6px; bottom: 6px; translate: none; height: 72px; padding: 6px 4px 0; align-items: flex-start; }
-  .dock a, .dock .resume { flex: 1; width: auto; margin: 0; display: grid; justify-items: center; }
+  .notice a { font-size: 15px; }
+  .notice button { width: 44px; height: 44px; }
+
+  .dock { left: 6px; right: 6px; bottom: 6px; translate: none; height: 72px; padding: 6px 8px 0; align-items: flex-start; justify-content: space-between; }
+  .dock a, .dock .resume { flex: 0 1 auto; width: auto; min-width: 44px; margin: 0; padding: 0; display: grid; justify-items: center; }
   .dock svg { width: 42px; }
-  .dock span { position: static; translate: none; opacity: 1; padding: 0; background: none; backdrop-filter: none; box-shadow: none; font-size: 13px; letter-spacing: -.07em; line-height: 1.4; }
+  .dock span { position: static; translate: none; opacity: 1; padding: 0; background: none; backdrop-filter: none; box-shadow: none; font-size: 13px; letter-spacing: -.03em; line-height: 1.4; }
+  .dock [aria-current] span { font-weight: 700; }
   .dock .resume::before { display: none; }
   .dock .running::after { bottom: -5px; }
-  .shots { padding: 16px 10px; gap: 10px; }
-  .calendar ol > li, .settings dl > div { grid-template-columns: 1fr; gap: 4px; }
-  .when { padding: 0; }
+
+  /* 이력서는 종이가 화면을 채웁니다. */
+  main.resume { padding: 0; background: #fff; }
+  .resume article { padding: 60px 20px 56px; box-shadow: none; }
+  .resume h1 { font-size: 36px; }
+  .resume h2 { font-size: 22px; }
+}
+
+/* 가로로 돌린 휴대폰: 창을 열면 독을 숨겨 읽을 높이를 남깁니다. 다른 창은 '이동' 메뉴로 엽니다. */
+@media screen and (max-height: 500px) {
+  .window, .window.max { inset: 44px 0 0 !important; }
+  .desktop:has(.window.active) .dock { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

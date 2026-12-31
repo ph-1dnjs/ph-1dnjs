@@ -108,6 +108,7 @@ const buildClock = () => {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(15, 0.9, 16, 64), new THREE.MeshStandardMaterial({ color: '#8d8f92', metalness: 0.8, roughness: 0.35 }))
   const dial = new THREE.Mesh(new THREE.CircleGeometry(15, 64), new THREE.MeshStandardMaterial({ map: face, roughness: 0.6 }))
   rim.castShadow = true
+  group.name = 'clock'
   group.add(rim, dial)
   group.position.set(-52, 46, BACK + 1.4)
   return group
@@ -280,6 +281,7 @@ const buildPlant = () => {
     blade.rotation.y += Math.PI
     group.add(blade)
   }
+  group.name = 'plant'
   group.add(pot)
   group.position.set(59, 0, -17)
   return solid(group)
