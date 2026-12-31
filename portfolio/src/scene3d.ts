@@ -1,11 +1,14 @@
 /*
  * 14인치 맥북 프로 비율(31.26 × 22.12cm)로 만든 3D 모델. 단위는 cm입니다.
  * 외부 모델 파일 없이 코드로 만들어서 내려받을 것이 없습니다.
+ * 첫 화면은 테이블 위에 맥북과 이력서 종이가 놓인 장면입니다.
  */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
+import { content } from './content.ts'
 import { APPLE_PATH } from './icons.tsx'
+import { isTodo, type Text } from './types.ts'
 
 const W = 31.26
 const D = 22.12
@@ -203,29 +206,171 @@ const buildLid = (metal: THREE.Material, screen: THREE.Texture) => {
   return { lid, display, displayMat }
 }
 
+/** A4 한 장. 첫 장에는 실제 이력서 내용을 인쇄합니다. */
+const PAPER_W = 21
+const PAPER_H = 29.7
+const printPage = (page: number) =>
+  canvasTexture(1050, 1485, (c) => {
+    const font = '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif'
+    const left = 100
+    const right = 950
+    let y = 150
+    c.fillStyle = '#fff'
+    c.fillRect(0, 0, 1050, 1485)
+    const line = (s: string, size: number, weight: number, color = '#1d1d1f') => {
+      c.font = `${weight} ${size}px ${font}`
+      c.fillStyle = color
+      let shown = s
+      while (c.measureText(shown).width > right - left) shown = `${shown.slice(0, -2)}…`
+      c.fillText(shown, left, y)
+      y += size * 1.65
+    }
+    // 아직 채우지 않은 자리는 회색 막대로 둡니다.
+    const bar = (w: number) => {
+      c.fillStyle = '#d9d9de'
+      c.fillRect(left, y - 18, (right - left) * w, 14)
+      y += 38
+    }
+    const text = (v: Text, size: number, weight: number, w: number) => (isTodo(v) || !v ? bar(w) : line(v, size, weight))
+    const heading = (s: string) => {
+      y += 34
+      line(s, 38, 700)
+      c.fillStyle = '#1d1d1f'
+      c.fillRect(left, y - 46, right - left, 3)
+      y += 8
+    }
+    c.strokeStyle = '#b9b5ae'
+    c.lineWidth = 5
+    c.strokeRect(0, 0, 1050, 1485)
+    const { profile, jobs, projects, skills } = content
+    if (page === 0) {
+      line(profile.name, 84, 800)
+      line(profile.role, 34, 500, '#5f5f64')
+      y += 10
+      for (const [i, s] of profile.summary.entries()) text(s, 24, 400, 0.9 - i * 0.15)
+      heading('경력')
+      for (const j of jobs.slice(0, 2)) {
+        text(j.company, 30, 700, 0.3)
+        for (const [i, s] of j.achievements.slice(0, 3).entries()) text(s, 24, 400, 0.85 - i * 0.1)
+        y += 14
+      }
+      heading('프로젝트')
+      for (const p of projects.slice(0, 4)) {
+        text(p.name, 28, 700, 0.35)
+        text(p.tagline, 24, 400, 0.8)
+      }
+    } else {
+      heading(['프로젝트', '기술', '학력'][page - 1])
+      if (page === 2) for (const s of skills.flatMap((g) => g.items)) text(s.name, 26, 600, 0.3)
+      for (let i = 0; y < 1360; i++) bar(0.95 - ((i * 37) % 50) / 100)
+    }
+  })
+
+const SHEETS = [
+  { page: 3, x: 1.7, z: -1.2, turn: 0.2 },
+  { page: 2, x: -1.5, z: 0.6, turn: -0.13 },
+  { page: 1, x: 1.1, z: 0.9, turn: 0.07 },
+  { page: 0, x: -0.2, z: 0, turn: -0.035 },
+]
+const buildPapers = () => {
+  const group = new THREE.Group()
+  for (const [i, s] of SHEETS.entries()) {
+    const geo = new THREE.PlaneGeometry(PAPER_W, PAPER_H, 21, 30)
+    const pos = geo.attributes.position
+    for (let k = 0; k < pos.count; k++) {
+      // 오른쪽 아래 모서리가 살짝 들린 종이
+      const corner = Math.max(0, (pos.getX(k) / PAPER_W - pos.getY(k) / PAPER_H - 0.62) / 0.38)
+      pos.setZ(k, corner ** 2 * (0.35 + i * 0.22))
+    }
+    geo.computeVertexNormals()
+    const sheet = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: printPage(s.page), color: ['#a39e96', '#b0aba3', '#bdb9b1', '#d2cfc9'][i], roughness: 0.95, side: THREE.DoubleSide }))
+    sheet.rotation.set(-Math.PI / 2, 0, s.turn)
+    sheet.position.set(s.x, 0.05 + i * 0.07, s.z)
+    sheet.castShadow = sheet.receiveShadow = true
+    group.add(sheet)
+  }
+  return group
+}
+
+const buildTable = () => {
+  // 항상 같은 무늬가 나오도록 고정된 난수를 씁니다.
+  let seed = 7
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  const wood = canvasTexture(2048, 1024, (c) => {
+    const planks = 4
+    const ph = 1024 / planks
+    for (let p = 0; p < planks; p++) {
+      c.save()
+      c.beginPath()
+      c.rect(0, p * ph, 2048, ph)
+      c.clip()
+      c.fillStyle = `hsl(${25 + rand() * 3} 38% ${37 + rand() * 5}%)`
+      c.fillRect(0, p * ph, 2048, ph)
+      for (let i = 0; i < 190; i++) {
+        const y = p * ph + rand() * ph
+        const wave = 3 + rand() * 9
+        const cycles = 1 + Math.floor(rand() * 2)
+        const phase = rand() * 7
+        c.strokeStyle = rand() > 0.35 ? `rgba(48,24,10,${0.05 + rand() * 0.16})` : `rgba(235,190,140,${0.04 + rand() * 0.09})`
+        c.lineWidth = 0.6 + rand() * 2.4
+        c.beginPath()
+        for (let x = 0; x <= 2048; x += 32) c.lineTo(x, y + Math.sin((x / 2048) * Math.PI * 2 * cycles + phase) * wave)
+        c.stroke()
+      }
+      c.fillStyle = 'rgba(25,12,5,.55)'
+      c.fillRect(0, p * ph, 2048, 2.5)
+      c.restore()
+    }
+  })
+  wood.wrapS = wood.wrapT = THREE.RepeatWrapping
+  wood.repeat.set(3, 3)
+  const table = new THREE.Mesh(new THREE.BoxGeometry(330, 6, 165), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.62 }))
+  table.position.set(0, -3.02, 5)
+  table.receiveShadow = true
+  return table
+}
+
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
-const START = { yaw: Math.PI - 0.52, pitch: 0 }
+const START_YAW = Math.PI - 0.2
 
-export type Scene3D = { open: (onDone: () => void) => void; dispose: () => void }
+export type Target = 'mac' | 'paper'
+export type Scene3D = {
+  /** 키보드로 고른 오브제를 강조합니다. */
+  focus: (target: Target | null) => void
+  open: (target: Target, onDone: () => void) => void
+  dispose: () => void
+}
+type Options = { host: HTMLElement; wallpaper: string; name: string; labels: Record<Target, HTMLElement>; onPick: (target: Target) => void }
 
-export const createMacBook = async (host: HTMLElement, wallpaperUrl: string, name: string, onTap: () => void): Promise<Scene3D> => {
+export const createScene = async ({ host, wallpaper, name, labels, onPick }: Options): Promise<Scene3D> => {
   const image = new Image()
-  image.src = wallpaperUrl
+  image.src = wallpaper
   await Promise.all([image.decode(), document.fonts.ready])
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.shadowMap.enabled = true
   host.append(renderer.domElement)
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
   const env = pmrem.fromScene(new RoomEnvironment(), 0.03)
   scene.environment = env.texture
-  const sun = new THREE.DirectionalLight('#fff', 1.6)
-  sun.position.set(-18, 40, 26)
-  scene.add(sun)
+  const sun = new THREE.DirectionalLight('#fff3e2', 2.6)
+  sun.position.set(-34, 60, -22)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.radius = 5
+  sun.shadow.bias = -0.0006
+  sun.shadow.normalBias = 0.06
+  Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 5, far: 160 })
+  const spot = new THREE.SpotLight('#fff', 0, 0, 0.42, 0.9, 0)
+  scene.add(sun, spot, spot.target, buildTable())
 
   const metal = new THREE.MeshStandardMaterial({ color: '#c6c8cb', metalness: 0.92, roughness: 0.36 })
   const model = new THREE.Group()
@@ -275,124 +420,190 @@ export const createMacBook = async (host: HTMLElement, wallpaperUrl: string, nam
   const { lid, display, displayMat } = buildLid(metal, lockScreen(image, name))
   lid.position.set(0, BODY + 0.05, -D / 2 + 0.3)
   model.add(lid)
+  model.traverse((o) => {
+    if (o === body || o.parent === lid) o.castShadow = true
+  })
+  body.receiveShadow = true
   scene.add(model)
 
-  const shadowMap = canvasTexture(512, 512, (c) => {
-    c.filter = 'blur(26px)'
-    c.fillStyle = 'rgba(0,0,0,.62)'
-    c.beginPath()
-    c.roundRect(96, 130, 320, 252, 20)
-    c.fill()
-  })
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.6, D * 2.03), new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }))
-  shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = -0.12
-  model.add(shadow)
+  const papers = buildPapers()
+  scene.add(papers)
 
-  const camera = new THREE.PerspectiveCamera(28, 1, 1, 400)
-  const camFrom = new THREE.Vector3()
-  const lookFrom = new THREE.Vector3(0, 6, 0)
-  const lookClosed = new THREE.Vector3(0, 4.5, 0)
-  let yaw = START.yaw
-  let pitch = START.pitch
+  // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 움직이지 않는 상자로 커서를 판정합니다.
+  const hitBox = (target: Target, w: number, h: number, d: number) => {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d))
+    box.visible = false
+    box.userData.target = target
+    scene.add(box)
+    return box
+  }
+  const hits = { mac: hitBox('mac', W, 2.4, D), paper: hitBox('paper', PAPER_W + 4, 0.8, PAPER_H + 2) }
+
+  const camera = new THREE.PerspectiveCamera(28, 1, 4, 500)
+  const home = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
+  const lift = { mac: 0, paper: 0 }
+  let hovered: Target | null = null
+  let focused: Target | null = null
+  let picked: Target | null = null
   let started = 0
+  let last = 0
   let done: (() => void) | null = null
   let raf = 0
+  let startDist = 0
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    // 가로 화면은 나란히, 세로 화면은 위아래로 놓습니다.
+    const tall = camera.aspect < 1
+    home.mac.set(tall ? 0 : -14, 0, tall ? -17 : -1)
+    home.paper.set(tall ? 1 : 17.5, 0, tall ? 17 : 1)
+    startDist = tall ? Math.max(135, 80 / camera.aspect) : Math.max(92, 148 / camera.aspect)
+    hits.mac.position.copy(home.mac).setY(0.8)
+    hits.mac.rotation.y = START_YAW
+    hits.paper.position.copy(home.paper).setY(0.2)
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
   resize()
 
+  const up = new THREE.Vector3(0, 1, 0)
+  const tmp = new THREE.Vector3()
+  const placeLabel = (target: Target) => {
+    tmp.copy(home[target])
+    tmp.z += target === 'mac' ? D / 2 + 1.5 : PAPER_H / 2 + 1.5
+    tmp.project(camera)
+    labels[target].style.translate = `${((tmp.x + 1) / 2) * host.clientWidth}px ${((1 - tmp.y) / 2) * host.clientHeight}px`
+  }
+
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
-    const s = started ? (now - started) / 1000 : 0
-    const turn = ease(clamp01(s / 1.7))
-    const lift = ease(clamp01((s - 0.35) / 1.6))
-    const glow = clamp01((s - 1.2) / 0.6)
-    const zoom = ease(clamp01((s - 2.15) / 1.25))
+    const dt = Math.min(0.05, (now - last) / 1000)
+    last = now
+    const active = picked ?? hovered ?? focused
+    for (const key of ['mac', 'paper'] as const) {
+      lift[key] = THREE.MathUtils.damp(lift[key], active === key ? 1 : 0, 9, dt)
+      labels[key].classList.toggle('on', !picked && active === key)
+    }
 
-    model.rotation.set(pitch * (1 - turn), yaw * (1 - turn), 0)
-    lid.rotation.x = Math.PI / 2 - lift * (Math.PI / 2 + 0.3)
+    const s = started ? (now - started) / 1000 : 0
+    const mac = picked === 'mac' ? s : 0
+    const turn = ease(clamp01(mac / 1.7))
+    const lid01 = ease(clamp01((mac - 0.35) / 1.6))
+    const glow = clamp01((mac - 1.2) / 0.6)
+    const zoom = ease(clamp01((mac - 2.15) / 1.25))
+    const read = picked === 'paper' ? ease(clamp01(s / 0.9)) : 0
+
+    // 강조: 살짝 떠올라 커지고, 주변이 어두워지며 조명이 비칩니다.
+    const emphasis = Math.max(lift.mac, lift.paper) * (1 - turn)
+    sun.intensity = 2.6 - emphasis * 1.1
+    scene.environmentIntensity = 0.8 - emphasis * 0.35
+    spot.intensity = emphasis * 3.4
+    spot.target.position.copy(home.mac).lerp(home.paper, lift.paper / (lift.mac + lift.paper + 1e-6))
+    spot.position.copy(spot.target.position).add(tmp.set(-6, 62, 12))
+
+    // 돌아설 때 종이를 스치지 않게 들어 올립니다.
+    model.position.copy(home.mac).setY(lift.mac * 1.3 * (1 - turn) + Math.sin(turn * Math.PI) * 2)
+    model.rotation.y = START_YAW * (1 - turn) - lift.mac * 0.05 * (1 - turn)
+    model.scale.setScalar(1 + lift.mac * 0.04 * (1 - turn))
+    lid.rotation.x = Math.PI / 2 - lid01 * (Math.PI / 2 + 0.3)
     displayMat.color.setScalar(glow)
 
-    // 화면이 좁을수록 멀리서 봅니다.
-    const dist = Math.max(78, 82 / Math.min(camera.aspect, 1.4))
-    const look = lookClosed.clone().lerp(lookFrom, lift)
-    camFrom.set(0, 0.52, 0.86).normalize().lerp(new THREE.Vector3(0, 0.3, 0.95).normalize(), turn).multiplyScalar(dist).add(look)
-    camera.position.copy(camFrom)
+    papers.position.copy(home.paper)
+    papers.scale.setScalar(1 + lift.paper * 0.04)
+    for (const [i, sheet] of papers.children.entries()) {
+      // 종이는 부채처럼 조금 펼쳐집니다.
+      const o = SHEETS[i]
+      sheet.position.set(o.x * (1 + lift.paper * 0.45), 0.05 + i * (0.07 + lift.paper * 0.4), o.z)
+      sheet.rotation.z = o.turn * (1 + lift.paper * 0.4)
+    }
+
+    const look = new THREE.Vector3(0, 0, 0).lerp(tmp.copy(home.mac).setY(6), turn)
+    const openDist = Math.max(78, 82 / Math.min(camera.aspect, 1.4))
+    camera.position
+      .set(0, 0.8, 0.6)
+      .lerp(tmp.set(0, 0.3, 0.95), turn)
+      .normalize()
+      .multiplyScalar(THREE.MathUtils.lerp(startDist, openDist, turn))
+      .add(look)
+    camera.up.copy(up)
+    const fill = (h: number, w: number) => Math.min(h, w / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)
     if (zoom > 0) {
       // 화면 정면으로 다가가 브라우저를 가득 채웁니다.
       display.updateWorldMatrix(true, false)
       const center = display.getWorldPosition(new THREE.Vector3())
       const normal = new THREE.Vector3(0, 0, 1).transformDirection(display.matrixWorld)
-      const near = Math.min(SCREEN_H, SCREEN_W / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)
-      camera.position.lerp(center.clone().addScaledVector(normal, near * 0.98), zoom)
+      camera.position.lerp(center.clone().addScaledVector(normal, fill(SCREEN_H, SCREEN_W) * 0.98), zoom)
       look.lerp(center, zoom)
+    }
+    if (read > 0) {
+      const page = tmp.copy(home.paper).setY(2)
+      look.lerp(page, read)
+      camera.position.lerp(page.clone().add(new THREE.Vector3(0, fill(PAPER_H, PAPER_W) * 1.25, 4)), read)
     }
     camera.lookAt(look)
     renderer.render(scene, camera)
-    if (zoom === 1 && done) {
+    if (!picked) {
+      placeLabel('mac')
+      placeLabel('paper')
+    }
+    if ((zoom === 1 || read === 1) && done) {
       done()
       done = null
     }
   }
   raf = requestAnimationFrame(frame)
 
-  // 끌면 돌려 볼 수 있고, 움직이지 않고 누르면 열립니다.
-  let drag: { x: number; y: number; moved: boolean } | null = null
-  const down = (e: PointerEvent) => {
-    if (started) return
-    drag = { x: e.clientX, y: e.clientY, moved: false }
-    host.setPointerCapture(e.pointerId)
+  const ray = new THREE.Raycaster()
+  const targetAt = (e: PointerEvent): Target | null => {
+    const box = host.getBoundingClientRect()
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera)
+    return ray.intersectObjects([hits.mac, hits.paper])[0]?.object.userData.target ?? null
+  }
+  const hover = (target: Target | null) => {
+    hovered = target
+    host.style.cursor = target ? 'pointer' : ''
   }
   const move = (e: PointerEvent) => {
-    if (!drag || started) return
-    const dx = e.clientX - drag.x
-    const dy = e.clientY - drag.y
-    if (!drag.moved && Math.hypot(dx, dy) < 5) return
-    yaw += dx * 0.008
-    pitch = Math.max(-0.35, Math.min(0.5, pitch + dy * 0.005))
-    drag = { x: e.clientX, y: e.clientY, moved: true }
+    if (!picked) hover(targetAt(e))
   }
-  const up = () => {
-    if (drag && !drag.moved) onTap()
-    drag = null
+  const leave = () => hover(null)
+  const click = (e: MouseEvent) => {
+    const target = targetAt(e as PointerEvent)
+    if (target && !picked) onPick(target)
   }
-  const cancel = () => {
-    drag = null
-  }
-  host.addEventListener('pointerdown', down)
   host.addEventListener('pointermove', move)
-  host.addEventListener('pointerup', up)
-  host.addEventListener('pointercancel', cancel)
+  host.addEventListener('pointerdown', move)
+  host.addEventListener('pointerleave', leave)
+  host.addEventListener('click', click)
 
   return {
-    open: (onDone) => {
-      if (started) return
-      // 여러 바퀴 돌려 놓았어도 가까운 쪽으로 돌아옵니다.
-      yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw))
+    focus: (target) => {
+      focused = target
+    },
+    open: (target, onDone) => {
+      if (picked) return
+      hover(null)
+      picked = target
       started = performance.now()
       done = onDone
     },
     dispose: () => {
       cancelAnimationFrame(raf)
       observer.disconnect()
-      host.removeEventListener('pointerdown', down)
       host.removeEventListener('pointermove', move)
-      host.removeEventListener('pointerup', up)
-      host.removeEventListener('pointercancel', cancel)
+      host.removeEventListener('pointerdown', move)
+      host.removeEventListener('pointerleave', leave)
+      host.removeEventListener('click', click)
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()
         o.material.map?.dispose()
         o.material.dispose()
       })
+      sun.shadow.map?.dispose()
       env.dispose()
       pmrem.dispose()
       renderer.dispose()

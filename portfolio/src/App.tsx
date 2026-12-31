@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Desktop } from './Desktop.tsx'
-import { MacBook } from './MacBook.tsx'
+import { Intro } from './Intro.tsx'
 import { Resume } from './Resume.tsx'
 import { go, useRoute } from './route.ts'
 
@@ -21,5 +21,5 @@ export const App = () => {
         }}
       />
     )
-  return <MacBook onOpened={open} />
+  return <Intro onOpened={open} />
 }

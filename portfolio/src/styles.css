@@ -40,17 +40,19 @@ svg { display: block; flex: none; }
   color: var(--soft); font-size: 14px; font-weight: 400; line-height: 1.6; letter-spacing: 0;
 }
 
-/* 여는 장면 */
-.intro { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: linear-gradient(#fbfbfd, #ececf0 60%, #d9dade); }
-.intro-text { position: relative; z-index: 1; padding: clamp(28px, 7svh, 72px) 20px 0; text-align: center; transition: opacity .5s; pointer-events: none; }
-.intro-text .actions { justify-content: center; pointer-events: auto; }
-.intro-text h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 700; letter-spacing: -.02em; }
-.intro-text p { margin: 10px 0 20px; font-size: 18px; }
-.intro.opening .intro-text { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
-.model { position: absolute; inset: 0; cursor: grab; touch-action: none; animation: fade .8s; }
-.model:active { cursor: grabbing; }
+/* 첫 화면 */
+.intro { position: relative; height: 100svh; overflow: hidden; background: linear-gradient(#efe9e1, #d8cdbf); }
+.model { position: absolute; inset: 0; animation: fade .8s; }
 .model canvas { display: block; width: 100%; height: 100%; }
-.fallback { position: absolute; bottom: 20%; left: 20px; right: 20px; text-align: center; }
+/* 이름표는 3D 오브제 바로 앞에 놓이고, 누르기는 오브제가 받습니다. */
+.tag {
+  position: absolute; top: 0; left: 0; padding: 7px 16px; border: 0; border-radius: 20px; opacity: 0; pointer-events: none;
+  background: #fffffff0; box-shadow: 0 6px 20px #0005; font-weight: 600; white-space: nowrap; transform: translate(-50%, 6px); transition: opacity .18s, transform .18s;
+}
+.tag.on { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .ready .tag { opacity: 1; transform: translate(-50%, 0); } }
+.failed { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; }
+.failed .tag { position: static; opacity: 1; transform: none; pointer-events: auto; min-height: 44px; }
 
 /* 데스크탑 */
 .desktop { position: fixed; inset: 0; overflow: hidden; background: #4b56d6 url('./wallpaper.jpg') center / cover; font-size: 15px; line-height: 1.6; }
@@ -290,7 +292,6 @@ main.resume { padding: 0 16px 60px; }
 .brief h4 { font-size: 17px; }
 
 @media (max-width: 760px) {
-  .intro-text p { font-size: 16px; }
   .window, .window.max { inset: 30px 0 84px !important; width: auto !important; height: auto !important; min-width: 0; max-width: none; max-height: none; border-radius: 0; resize: none; }
   .window.has-side, .window.skills { background: #fff; }
   .window.skills { background: #f3f3f6; }
