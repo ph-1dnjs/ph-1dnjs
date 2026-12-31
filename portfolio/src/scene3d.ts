@@ -384,10 +384,29 @@ const buildTable = () => {
   return table
 }
 
+/** 제품 촬영용 조명. 어두운 방에 넓은 소프트박스 하나와 가는 띠 조명 둘을 둡니다. */
+const buildStudio = () => {
+  const studio = new THREE.Scene()
+  studio.background = new THREE.Color('#050506')
+  const light = (w: number, h: number, power: number, x: number, y: number, z: number) => {
+    const color = new THREE.Color('#fff').multiplyScalar(power)
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }))
+    panel.position.set(x, y, z)
+    panel.lookAt(0, 0, 0)
+    studio.add(panel)
+  }
+  light(9, 5, 5, -3, 9, -5)
+  light(1.1, 12, 13, -10, 2, 1)
+  light(1.1, 12, 9, 10, 3, -3)
+  light(12, 1, 3, 0, -8, 5)
+  return studio
+}
+
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 /** 오브제를 돌려 볼 때의 배경색 */
-const BACKDROP = '#232326'
+const BACKDROP = '#0e0e10'
+const SUNLIGHT = '#fff3e2'
 const START_YAW = Math.PI - 0.2
 
 export type Target = 'mac' | 'paper'
@@ -427,7 +446,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const pmrem = new THREE.PMREMGenerator(renderer)
   const env = pmrem.fromScene(new RoomEnvironment(), 0.03)
   scene.environment = env.texture
-  const sun = new THREE.DirectionalLight('#fff3e2', 2.6)
+  const studioScene = buildStudio()
+  const studio = pmrem.fromScene(studioScene, 0.02)
+  const sun = new THREE.DirectionalLight(SUNLIGHT, 2.6)
   sun.position.set(-34, 60, -22)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
@@ -542,6 +563,15 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const float = { mac: 0, paper: 0 }
   /** 놓인 자세에서 얼마나 돌아갔는지 */
   const spin = { mac: new THREE.Quaternion(), paper: new THREE.Quaternion() }
+  // 들어 올렸을 때의 자세. 맥북은 옆면이 보이게 눕히고, 종이는 글이 읽히게 세웁니다.
+  const POSE = {
+    mac: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.4, 0, -0.1)),
+    paper: new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, -0.04)),
+  }
+  const show = new THREE.Quaternion()
+  const turntable = new THREE.Quaternion()
+  const Y = new THREE.Vector3(0, 1, 0)
+  let heldFor = 0
   const velocity = new THREE.Vector2()
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   let touched = false
@@ -594,18 +624,24 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     const active = picked ?? held ?? hovered ?? focused
     for (const key of ['mac', 'paper'] as const) {
       lift[key] = THREE.MathUtils.damp(lift[key], active === key ? 1 : 0, 9, dt)
-      if (!picked) float[key] = THREE.MathUtils.damp(float[key], held === key ? 1 : 0, 5, dt)
+      if (!picked) float[key] = THREE.MathUtils.damp(float[key], held === key ? 1 : 0, 3.6, dt)
       if (!picked && held !== key) spin[key].slerp(IDENTITY, 1 - Math.exp(-6 * dt))
     }
+    if (held) heldFor += dt
     if (held && !picked && !drag?.moved) {
-      // 손을 대기 전에는 천천히 돌아 돌려 볼 수 있음을 알리고, 놓으면 관성으로 멈춥니다.
-      if (!touched && !calm) turnBy(38 * dt, 0)
+      if (!touched) {
+        // 손을 대기 전에는 전시대처럼 천천히 보여 줍니다. 종이는 뒤집히지 않게 좌우로만 흔듭니다.
+        const angle = calm ? 0 : held === 'mac' ? 0.55 + heldFor * 0.26 : Math.sin(heldFor * 0.55) * 0.18
+        show.copy(POSE[held]).multiply(turntable.setFromAxisAngle(Y, angle))
+        spin[held].slerp(show, 1 - Math.exp(-2.4 * dt))
+      }
+      // 끌다가 놓으면 관성으로 부드럽게 멈춥니다.
       turnBy(velocity.x * dt, velocity.y * dt)
-      velocity.multiplyScalar(Math.exp(-3.5 * dt))
+      velocity.multiplyScalar(Math.exp(-2.6 * dt))
     }
 
     soloTarget = picked ?? held ?? soloTarget
-    solo = THREE.MathUtils.damp(solo, picked || held ? 1 : 0, 7, dt)
+    solo = THREE.MathUtils.damp(solo, picked || held ? 1 : 0, 3.8, dt)
 
     const s = started ? (now - started) / 1000 : 0
     const mac = picked === 'mac' ? s : 0
@@ -619,7 +655,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     for (const key of ['mac', 'paper'] as const) {
       const object = objects[key]
       const up = float[key] * (1 - settle[key])
-      const bob = calm ? 0 : Math.sin(now / 750) * 0.9 * up
+      const bob = calm ? 0 : Math.sin(now / 1250) * 0.55 * up
       object.position.copy(home[key]).lerp(air, up)
       object.position.y += lift[key] * (1 - up) * (1 - settle[key]) * (key === 'mac' ? 1.3 : 0) + bob
       object.quaternion.copy(spin[key]).multiply(REST[key])
@@ -645,8 +681,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
 
     // 강조: 주변이 어두워지고 고른 오브제에 조명이 비칩니다.
     const emphasis = Math.max(lift.mac, lift.paper) * (1 - solo)
-    sun.intensity = 2.6 - emphasis * 1.1 - solo * 0.7
-    scene.environmentIntensity = 0.8 - emphasis * 0.35
     spot.intensity = emphasis * 3.4
     spot.target.position.copy(model.position).lerp(papers.position, lift.paper / (lift.mac + lift.paper + 1e-6))
     spot.position.copy(spot.target.position).add(tmp.set(-6, 62, 12))
@@ -678,6 +712,11 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     renderer.clear()
     renderer.shadowMap.needsUpdate = true
     if (solo < 0.995) {
+      sun.color.set(SUNLIGHT)
+      sun.intensity = 2.6 - emphasis * 1.1
+      scene.environment = env.texture
+      scene.environmentIntensity = 0.8 - emphasis * 0.35
+      scene.environmentRotation.set(0, 0, 0)
       camera.layers.set(0)
       renderer.render(scene, camera)
     }
@@ -685,6 +724,16 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       backdrop.material.opacity = solo < 0.995 ? solo : 1
       renderer.render(backdropScene, backdropCamera)
       renderer.clearDepth()
+      // 테이블 조명이 꺼진 다음 스튜디오 조명이 들어옵니다. 빛은 표면을 훑고 지나가 제자리에 멈춥니다.
+      const off = 1 - THREE.MathUtils.smoothstep(solo, 0, 0.42)
+      const on = THREE.MathUtils.smoothstep(solo, 0.42, 1)
+      const paper = soloTarget === 'paper'
+      scene.environment = off > 0 ? env.texture : studio.texture
+      scene.environmentIntensity = off > 0 ? off * 0.6 : on * (paper ? 0.9 : 1.15)
+      sun.intensity = off * 1.8 + on * (paper ? 2.5 : 0.35)
+      spot.intensity = 0
+      scene.environmentRotation.set(0, calm ? -1.2 : -1.2 - 1.1 * (1 - ease(clamp01(heldFor / 3.4))), 0)
+      sun.color.set('#fff')
       camera.layers.set(LAYER[soloTarget])
       renderer.render(scene, camera)
     }
@@ -704,6 +753,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     if (held === target) return
     held = target
     touched = false
+    heldFor = 0
     velocity.set(0, 0)
     onHold(target)
   }
@@ -803,6 +853,12 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       backdrop.material.dispose()
       sun.shadow.map?.dispose()
       env.dispose()
+      studio.dispose()
+      studioScene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return
+        o.geometry.dispose()
+        o.material.dispose()
+      })
       pmrem.dispose()
       renderer.dispose()
       renderer.domElement.remove()

@@ -269,7 +269,7 @@ h2 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 .mail-foot p:empty { display: none; }
 
 /* 이력서 */
-main.resume { padding: 0 16px 60px; }
+main.resume { padding: 0 16px 60px; animation: fade .5s; }
 .toolbar { display: flex; justify-content: space-between; gap: 10px; max-width: 860px; margin: 0 auto; padding: 16px 0; }
 .resume article { max-width: 860px; margin: 0 auto; padding: clamp(24px, 6vw, 64px); background: #fff; box-shadow: 0 6px 30px #0002; }
 .resume h1 { font-size: 44px; font-weight: 800; }
