@@ -48,13 +48,29 @@ svg { display: block; flex: none; }
 .model canvas { display: block; width: 100%; height: 100%; }
 /* 호버 표시: 끝이 둥근 하얀 직선. 밝은 책상 위에서도 보이도록 그림자를 깝니다. */
 .mark {
-  --size: clamp(96px, 9.6vw, 156px);
+  --size: clamp(48px, 4.8vw, 78px);
   position: absolute; left: calc(var(--size) * -.5); top: calc(var(--size) * -.62); width: var(--size); height: var(--size); overflow: visible;
-  rotate: 34deg; transform-origin: 50% 62%; pointer-events: none;
-  stroke: #fff; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 1.5px #00000094) drop-shadow(0 2px 5px #0000006b);
+  transform-origin: 50% 62%; pointer-events: none;
+  stroke: #fff; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 1px #00000094) drop-shadow(0 1px 3px #0000006b);
 }
 .mark g { transform-origin: 50% 62%; transform: scale(.4); opacity: 0; transition: transform .16s ease-in, opacity .14s; }
 .mark.on g { transform: none; opacity: 1; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), opacity .08s; }
+
+/* 오브제를 들고 있을 때의 손글씨 힌트. 두 낱말이 서로 다른 박자로 떠다닙니다. */
+.hint { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.hint[data-show='on'] { opacity: .9; transition-duration: .9s; }
+.hint[data-show='dim'] { opacity: .22; }
+.hint span { position: absolute; padding: 14px; translate: -50% -50%; animation: drift-a 7s ease-in-out infinite; }
+.hint[data-show='on'] span, .hint[data-show='dim'] span { pointer-events: auto; }
+.hint svg { display: block; width: clamp(56px, 5vw, 78px); overflow: visible; fill: #fff; }
+.hint [data-word='drag'] { left: 79%; top: 20%; rotate: 5deg; }
+.hint [data-word='click'] { left: 19%; top: 79%; rotate: -19deg; animation: drift-b 8.6s ease-in-out infinite; }
+@media (max-width: 700px) {
+  .hint [data-word='drag'] { left: 77%; }
+  .hint [data-word='click'] { left: 23%; }
+}
+@keyframes drift-a { 0%, 100% { transform: none; } 30% { transform: translate(7px, -9px) rotate(3deg); } 65% { transform: translate(-6px, 6px) rotate(-3deg); } }
+@keyframes drift-b { 0%, 100% { transform: none; } 35% { transform: translate(-8px, -7px) rotate(-4deg); } 70% { transform: translate(6px, 8px) rotate(3deg); } }
 
 /* 오브제를 들고 있을 때의 뒤로가기. 버튼 모양 없이 화살표만 둡니다. */
 .put-down {

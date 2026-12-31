@@ -11,6 +11,7 @@ import { content } from './content.ts'
 import { APPLE_PATH } from './icons.tsx'
 import { buildRoom } from './room.ts'
 import { canvasTexture, flat, roundRect, slab } from './shapes.ts'
+import { createHint, type Word } from './hint.ts'
 import { createMark } from './mark.ts'
 import { isTodo, type Text } from './types.ts'
 
@@ -313,56 +314,6 @@ const buildNameplate = (label: string) => {
   return group
 }
 
-/**
- * 떠 있는 오브제 앞을 감싸는 고리 모양 힌트. 왼쪽은 DRAG(회전), 오른쪽은 CLICK(열기)입니다.
- * 글자는 고리의 곡면에 새겨져 가장자리로 갈수록 뒤로 휘어 들어갑니다.
- */
-const HINT_RADIUS = 20.5
-const buildHint = () => {
-  const arc = 2.3
-  // 글자보다 넉넉하게 잡아, 조금 빗나가도 힌트를 누른 것으로 봅니다.
-  const band = 7
-  const width = 3200
-  const height = Math.round((width * band) / (HINT_RADIUS * arc))
-  const map = canvasTexture(width, height, (c) => {
-    c.font = '500 118px "Pretendard Variable", "Helvetica Neue", sans-serif'
-    c.textBaseline = 'middle'
-    c.fillStyle = '#fff'
-    const gap = 46
-    const word = (text: string, center: number) => {
-      const letters = [...text].map((char) => ({ char, w: c.measureText(char).width }))
-      const total = letters.reduce((sum, l) => sum + l.w + gap, -gap)
-      let x = center - total / 2
-      for (const { char, w } of letters) {
-        c.fillText(char, x, height / 2 + 6)
-        x += w + gap
-      }
-      return total / 2
-    }
-    const offset = 560
-    const left = width / 2 - offset - word('DRAG', width / 2 - offset)
-    const right = width / 2 + offset + word('CLICK', width / 2 + offset)
-    // 글자 바깥으로 고리가 가늘게 이어지다가 사라집니다.
-    const line = (from: number, to: number) => {
-      const fade = c.createLinearGradient(from, 0, to, 0)
-      fade.addColorStop(0, '#ffffff8c')
-      fade.addColorStop(1, '#ffffff00')
-      c.fillStyle = fade
-      c.fillRect(Math.min(from, to), height / 2 - 1.5, Math.abs(to - from), 3)
-    }
-    line(left - 80, 0)
-    line(right + 80, width)
-    line(width / 2, width / 2 - 110)
-    line(width / 2, width / 2 + 110)
-  })
-  const hint = new THREE.Mesh(
-    new THREE.CylinderGeometry(HINT_RADIUS, HINT_RADIUS, band, 96, 1, true, -arc / 2, arc),
-    new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
-  )
-  hint.visible = false
-  return hint
-}
-
 /** 제품 촬영용 조명. 어두운 방에 넓은 소프트박스 하나와 가는 띠 조명 둘을 둡니다. */
 const buildStudio = () => {
   const studio = new THREE.Scene()
@@ -510,15 +461,13 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
 
   const papers = buildPapers()
   const plate = buildNameplate(nameplate)
-  const hint = buildHint()
-  scene.add(papers, plate, hint)
+  const hint = createHint(host)
+  scene.add(papers, plate)
 
   // 들어 올린 오브제만 단색 배경 위에 따로 그리기 위한 레이어입니다. 조명은 모두에게 비칩니다.
   const LAYER = { mac: 1, paper: 2 }
   model.traverse((o) => o.layers.enable(LAYER.mac))
   papers.traverse((o) => o.layers.enable(LAYER.paper))
-  const HINT_LAYER = 3
-  hint.layers.set(HINT_LAYER)
   sun.layers.set(LAYER.mac)
   sun.layers.enable(LAYER.paper)
   const backdrop = new THREE.Mesh(
@@ -529,9 +478,9 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const backdropCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)
   renderer.autoClear = false
 
-  // 호버 표시: 오브제의 오른쪽 위 모서리에 짧은 선 세 개를 붙입니다. 모서리는 각 모델 안의 좌표입니다.
-  const marks = { mac: createMark(host), paper: createMark(host) }
-  const CORNER = { mac: new THREE.Vector3(-W / 2, 1.6, D / 2), paper: new THREE.Vector3(PAPER_W / 2 + 1, 0.4, -PAPER_H / 2) }
+  // 호버 표시: 맥북은 오른쪽 위, 종이는 왼쪽 아래 모서리에 짧은 선 세 개를 붙입니다. 모서리는 각 모델 안의 좌표입니다.
+  const marks = { mac: createMark(host, 34), paper: createMark(host, 218) }
+  const CORNER = { mac: new THREE.Vector3(-W / 2, 1.6, D / 2), paper: new THREE.Vector3(-PAPER_W / 2 - 1.6, 0.2, PAPER_H / 2 + 1.2) }
 
   // 떠오른 오브제가 커서에서 벗어나 깜빡이지 않도록, 놓여 있을 때는 움직이지 않는 상자로 커서를 판정합니다.
   const hitBox = (target: Target, w: number, h: number, d: number) => {
@@ -558,7 +507,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const objects = { mac: model, paper: papers }
   const home = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
   const air = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
-  const hintAt = { mac: new THREE.Vector3(), paper: new THREE.Vector3() }
   /** 첫 화면 카메라에서 본 위쪽 */
   const UP = new THREE.Vector3(0, 0.6, -0.8)
   const lift = { mac: 0, paper: 0 }
@@ -573,9 +521,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   const show = new THREE.Quaternion()
   const turntable = new THREE.Quaternion()
   const Y = new THREE.Vector3(0, 1, 0)
-  const X = new THREE.Vector3(1, 0, 0)
-  /** 힌트 고리의 앞쪽이 화면 아래로 내려오는 각도 */
-  const HINT_TILT = 0.76
   let heldFor = 0
   const velocity = new THREE.Vector2()
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -613,8 +558,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     air.mac.copy(VIEW).setLength(startDist * (tall ? 0.01 : 0.13))
     // 세로로 긴 종이는 힌트와 겹치지 않게 조금 멀리, 위로 띄웁니다.
     air.paper.copy(VIEW).setLength(tall ? 6 : 5).addScaledVector(UP, tall ? 2 : 3.2)
-    hintAt.mac.copy(air.mac).addScaledVector(UP, tall ? -1 : 1)
-    hintAt.paper.copy(tall ? air.paper : air.mac).addScaledVector(UP, tall ? -8 : 0.3)
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
@@ -732,16 +675,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     camera.lookAt(look)
 
     // 힌트는 오브제가 자리를 잡은 뒤 나타나고, 끄는 동안에는 물러나며, 열리면 사라집니다.
-    const hintTo = picked || !held || heldFor < 0.9 ? 0 : drag?.moved ? 0.22 : 0.92
-    hint.material.opacity = THREE.MathUtils.damp(hint.material.opacity, hintTo, hintTo ? 4 : 12, dt)
-    hint.visible = hint.material.opacity > 0.01
-    if (!picked && hint.visible) {
-      hint.position.copy(hintAt[soloTarget])
-      hint.quaternion
-        .copy(camera.quaternion)
-        .multiply(turntable.setFromAxisAngle(X, HINT_TILT))
-        .multiply(turntable.setFromAxisAngle(Y, calm ? 0 : Math.sin(now / 1700) * 0.07))
-    }
+    hint.show(picked || !held || heldFor < 0.9 ? 'off' : drag?.moved ? 'dim' : 'on')
 
     for (const key of ['mac', 'paper'] as const) {
       const on = active === key && !held && !picked && solo < 0.15
@@ -780,7 +714,6 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       scene.environmentRotation.set(0, calm ? -1.2 : -1.2 - 1.1 * (1 - ease(clamp01(heldFor / 3.4))), 0)
       renderer.shadowMap.needsUpdate = true
       camera.layers.set(LAYER[soloTarget])
-      camera.layers.enable(HINT_LAYER)
       renderer.render(scene, camera)
     }
     if ((zoom === 1 || read === 1) && done) {
@@ -790,15 +723,13 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   }
 
   const ray = new THREE.Raycaster()
-  ray.layers.enable(HINT_LAYER)
   /** 힌트 글자 위라면 어느 낱말인지 */
-  let word: 'drag' | 'click' | null = null
+  let word: Word | null = null
   const targetAt = (e: PointerEvent): Target | null => {
     const box = host.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera)
-    // 힌트는 오브제보다 앞에 있으므로 먼저 판정합니다. CLICK을 누르면 오브제를 누른 것과 같습니다.
-    const u = held && hint.visible ? ray.intersectObject(hint)[0]?.uv?.x : undefined
-    word = u === undefined || Math.abs(u - 0.5) > 0.32 ? null : u < 0.5 ? 'drag' : 'click'
+    // Click을 누르면 오브제를 누른 것과 같습니다. 누르는 동안 e.target은 host로 고정되므로 좌표로 찾습니다.
+    word = held ? hint.wordAt(document.elementFromPoint(e.clientX, e.clientY)) : null
     if (word) return held
     return ray.intersectObjects(held ? [hits[held]] : [hits.mac, hits.paper])[0]?.object.userData.target ?? null
   }
@@ -828,7 +759,10 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
   }
   const move = (e: PointerEvent) => {
     if (picked || !e.isPrimary) return
-    if (e.pointerType === 'mouse') pointer.set((e.offsetX / host.clientWidth) * 2 - 1, 1 - (e.offsetY / host.clientHeight) * 2)
+    if (e.pointerType === 'mouse') {
+      const box = host.getBoundingClientRect()
+      pointer.set(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2)
+    }
     if (drag) {
       const dx = e.clientX - drag.x
       const dy = e.clientY - drag.y
@@ -851,7 +785,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
     drag = null
     if (tapped && !picked) {
       const target = targetAt(e)
-      // DRAG는 끄는 자리이므로 눌러도 열거나 내려놓지 않습니다.
+      // Drag는 끄는 자리이므로 눌러도 열거나 내려놓지 않습니다.
       if (word === 'drag') touched = true
       else if (target) press(target)
       else hold(null)
@@ -909,6 +843,7 @@ export const createScene = async ({ host, wallpaper, name, nameplate, onHold, on
       })
       backdrop.geometry.dispose()
       backdrop.material.dispose()
+      hint.remove()
       marks.mac.remove()
       marks.paper.remove()
       day.shadow.map?.dispose()
