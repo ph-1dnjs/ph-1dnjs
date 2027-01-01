@@ -9,18 +9,18 @@ import type { Content } from './types.ts'
 export const content: Content = {
   profile: {
     name: 'Una',
-    role: '프로덕트 엔지니어 (프론트엔드)',
+    role: '프로덕트 엔지니어',
     intro: '생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다.',
     summary: [
-      '4년 차 프론트엔드 개발자로, 파마리서치 B2B 플랫폼의 1차 구축 PL을 거쳐 메인 프론트엔드를 맡고 있습니다.',
-      '아이템스카우트의 React 전환을 주도해, 4인이 약 2~3개월 만에 핵심 기능을 옮겼습니다.',
-      '직접 만든 문서 도구 Doxen과 QA 도구 Checkly를 회사 업무에 쓰고, AI 더빙 앱 Inuna를 혼자 개발해 출시했습니다.',
+      '4년 차 프로덕트 엔지니어로, 화면부터 서버와 데이터베이스까지 제품 하나를 끝까지 만듭니다.',
+      '파마리서치 B2B 플랫폼의 1차 구축 PL을 맡았고, 아이템스카우트의 React 전환을 주도했습니다.',
+      '직접 만든 문서 도구 Doxen과 QA 도구 Checkly를 회사 업무에 쓰고, AI 더빙 앱 Inuna를 혼자 출시했습니다.',
     ],
     facts: [
       { label: '경력', value: '3년 9개월 (2027.01 기준)' },
       { label: '현재', value: '사피엔스 개발 1팀' },
       { label: '관심사', value: '인터랙션, 사용자 경험' },
-      { label: '지원 분야', value: 'AI 네이티브 프로덕트 엔지니어, 프론트엔드' },
+      { label: '지원 분야', value: 'AI 네이티브 프로덕트 엔지니어, 풀스택' },
     ],
   },
 
@@ -160,8 +160,9 @@ export const content: Content = {
         '만들고 싶은 앱을 완성하는 것과 사람들이 들어오게 하는 것은 다른 문제였습니다. 다이어리나 게임은 혼자서도 즐길 수 있지만, SNS는 함께할 사람이 있어야 해서 새로운 사용자를 모으기가 어려웠습니다. 다음에는 기획할 때부터 처음 온 사용자의 진입장벽을 고려하겠습니다.',
       brief: [
         '내 목소리로 영상과 텍스트를 더빙하고 나누는 소셜 앱을 혼자 개발해 App Store와 Google Play에 출시',
+        '서버 함수 21개, DB 마이그레이션과 접근 권한, Cloudflare Workers와 D1, R2 기반 API를 직접 구현',
         '서버 함수 호출의 약 90%가 할 일 없는 확인 요청임을 찾아, 쉬는 동안의 호출 간격을 1분에서 10분으로 조정',
-        '더빙 음성이 대사 구간보다 길면 실패하던 문제를, 긴 무음을 줄이고 음높이를 유지한 채 속도를 맞추는 방식으로 해결',
+        '더빙 음성이 대사 구간보다 길면 실패하던 문제를, 긴 무음을 줄이고 음높이는 유지한 채 속도를 맞춰 해결',
       ],
     },
     {
@@ -396,7 +397,7 @@ export const content: Content = {
   // 숙련도 막대 대신 어디에 썼는지 근거를 적습니다.
   skills: [
     {
-      group: '주력',
+      group: '웹',
       items: [
         { name: 'TypeScript', evidence: 'Checkly와 Inuna를 TypeScript로 작성했습니다.' },
         { name: 'React', evidence: '문리버의 Vue 서비스를 React로 옮겼고, 파마리서치 B2B 플랫폼과 Checkly를 만들었습니다.' },
@@ -407,14 +408,20 @@ export const content: Content = {
       ],
     },
     {
-      group: '제품과 도구',
+      group: '앱, 데스크톱',
       items: [
         { name: 'React Native', evidence: 'iOS와 Android 앱 Inuna를 개발해 두 스토어에 출시했습니다.' },
         { name: 'Flutter', evidence: '문리버의 지도 기반 모바일 앱에서 BLoC 패턴으로 상태를 관리했습니다.' },
         { name: 'Electron', evidence: 'macOS, Windows, Linux용 데스크톱 앱 Checkly를 만들었습니다.' },
-        { name: 'Playwright', evidence: 'Checkly의 시나리오 실행 엔진과 Doxen의 브라우저 테스트에 썼습니다.' },
+      ],
+    },
+    {
+      group: '서버, 데이터',
+      items: [
         { name: 'Node.js', evidence: '문서 사이트를 만드는 CLI Doxen을 npm에 배포했습니다.' },
-        { name: 'GitHub Actions', evidence: 'Checkly의 세 운영체제 설치 파일과 Doxen의 npm 배포를 자동화했습니다.' },
+        { name: 'Supabase (PostgreSQL)', evidence: 'Inuna의 서버 함수 21개와 DB 마이그레이션, 행 단위 접근 권한을 작성했습니다.' },
+        { name: 'Cloudflare Workers, D1, R2', evidence: 'Inuna의 API와 데이터베이스, 미디어 저장, 예약 작업을 만들었습니다.' },
+        { name: 'Firebase', evidence: '문리버의 웹 푸시와 Inuna의 테스트 배포에 썼습니다.' },
       ],
     },
     {
@@ -427,9 +434,16 @@ export const content: Content = {
       ],
     },
     {
+      group: '테스트, 배포',
+      items: [
+        { name: 'Playwright', evidence: 'Checkly의 시나리오 실행 엔진과 Doxen의 브라우저 테스트에 썼습니다.' },
+        { name: 'GitHub Actions', evidence: 'Checkly의 세 운영체제 설치 파일과 Doxen의 npm 배포를 자동화했습니다.' },
+        { name: 'Storybook', evidence: 'Checkly의 색상, 글자, 간격, 아이콘 규칙과 공용 컴포넌트를 정리했습니다.' },
+      ],
+    },
+    {
       group: '협업',
       items: [
-        { name: 'Storybook', evidence: 'Checkly의 색상, 글자, 간격, 아이콘 규칙과 공용 컴포넌트를 정리했습니다.' },
         { name: 'GitHub', evidence: '회사 프로젝트의 코드와 문서를 한 곳에서 관리하도록 통일했습니다.' },
         { name: 'Figma, Notion, Slack', evidence: '디자이너, 백엔드 개발자와 화면 흐름과 API를 맞추는 데 씁니다.' },
         { name: 'Swagger, Postman', evidence: 'REST API 명세를 확인하고 연동을 테스트하는 데 씁니다.' },

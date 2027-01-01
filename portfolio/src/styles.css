@@ -336,16 +336,17 @@ h2 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 /* 이력서 */
 main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; }
 .aside { position: fixed; top: 12px; right: 14px; z-index: 1; display: flex; }
-.aside button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: #77777d; cursor: pointer; transition: color .2s, background .2s; }
+.aside :is(button, .lang) { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: #77777d; cursor: pointer; transition: color .2s, background .2s; }
+.resume .aside .lang { color: #77777d; font-size: 13px; font-weight: 650; text-decoration: none; }
 .aside svg { width: 18px; height: 18px; }
-.aside button:is(:hover, :focus-visible) { color: var(--ink); background: #0000000d; }
+.aside :is(button, .lang):is(:hover, :focus-visible) { color: var(--ink); background: #0000000d; }
 .aside span { position: absolute; top: calc(100% + 2px); right: 6px; font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .aside button:is(:hover, :focus-visible) span { opacity: 1; }
 @media (max-width: 1040px) {
   /* 여백이 없는 화면에서는 종이 위에 두고, 읽기 시작하면 함께 올라가 사라지게 합니다. */
   main.resume { padding-top: 56px; }
   .aside { position: absolute; top: 6px; right: 10px; }
-  .aside button { width: 44px; height: 44px; }
+  .aside :is(button, .lang) { width: 44px; height: 44px; }
   .aside span { display: none; }
 }
 .resume { --accent: #5a3fd0; --rail: 148px; --gap: 40px; }
@@ -384,7 +385,7 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
 .stack .links a { display: inline-block; min-height: 0; color: var(--ink); }
 .stack .links a::after { content: '↗' / ''; display: inline-block; margin-left: 3px; color: var(--accent); font-size: .85em; }
 .resume .rows { margin: 0; }
-.resume .rows > div { grid-template-columns: 104px minmax(0, 1fr); padding: 0 0 7px; border: 0; }
+.resume .rows > div { grid-template-columns: 112px minmax(0, 1fr); padding: 0 0 7px; border: 0; }
 .resume .rows dt { color: var(--ink); }
 .record + .record { margin-top: 14px; }
 .record h3 { font-size: 16px; font-weight: 650; }
@@ -493,12 +494,16 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
   body { background: #fff; line-height: 1.5; print-color-adjust: exact; }
   .aside { display: none; }
   main.resume { --rail: 25mm; --gap: 6mm; padding: 0; }
-  .resume article { padding: 0; max-width: none; box-shadow: none; font-size: 9.4pt; }
+  .resume article { padding: 0; max-width: none; box-shadow: none; font-size: 9.1pt; }
+  .resume[lang='en'] article { font-size: 8.8pt; }
+  /* 짧은 묶음은 쪽 사이에서 나누지 않습니다. 영문은 경력이 첫 쪽을 채웁니다. */
+  .resume section:not(:has(.brief)) { break-inside: avoid; }
+  .resume[lang='en'] section:has(.body > .brief) { margin-top: 0; break-before: page; }
   .resume header { flex-wrap: nowrap; }
   .resume h1 { font-size: 30pt; }
   .resume .lead { margin-top: 8px; font-size: 10pt; }
   .reach { gap: 1px; font-size: 8.5pt; }
-  .resume section { margin-top: 20px; padding-top: 10px; border-top-width: .75pt; }
+  .resume section { margin-top: 18px; padding-top: 9px; border-top-width: .75pt; }
   .rail { position: static; }
   .resume h2 { font-size: 9.75pt; line-height: 1.5; }
   .resume .lines li::before { height: .75pt; }
@@ -511,7 +516,7 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
   .body > .brief + .brief { margin-top: 9px; padding-top: 9px; }
   .resume .lines { gap: 2px; }
   .resume .brief .lines, .stack { margin-top: 4px; }
-  .resume .rows > div { grid-template-columns: 20mm minmax(0, 1fr); padding-bottom: 3px; }
+  .resume .rows > div { grid-template-columns: 24mm minmax(0, 1fr); padding-bottom: 3px; }
   .metrics > div { background: none; border: 1px solid #0005; }
   h2, h3, h4 { break-after: avoid; }
   .rows > div, .metrics > div, .lines li { break-inside: avoid; }

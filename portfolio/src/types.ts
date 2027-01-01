@@ -48,7 +48,7 @@ export type Project = {
   features: string[]
   cases: Case[]
   retrospective: Text
-  /** 이력서에 넣을 핵심 세 줄 이내. []이면 이력서에서 빠집니다. */
+  /** 이력서에 넣을 핵심 서너 줄 이내. []이면 이력서에서 빠집니다. */
   brief: Text[]
 }
 
@@ -65,6 +65,17 @@ export type Job = {
   extra: Text[]
   /** 이직 사유가 아니라, 이 회사에서 맡은 범위의 변화 */
   scope: Text
+}
+
+/** 이력서 한 벌에 필요한 내용. 한국어는 content.ts에서 만들고, 영어는 content.en.ts에 있습니다. */
+export type ResumeContent = {
+  profile: { name: string; role: string; summary: Text[]; total: Text }
+  jobs: Omit<Job, 'achievements' | 'scope'>[]
+  projects: Pick<Project, 'id' | 'name' | 'period' | 'role' | 'team' | 'stack' | 'links' | 'brief'>[]
+  skills: { group: string; items: Text[] }[]
+  activities: Content['activities']
+  education: Content['education']
+  contact: Content['contact']
 }
 
 export type Content = {

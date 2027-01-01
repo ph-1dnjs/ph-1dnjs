@@ -8,16 +8,18 @@ export const App = () => {
   const route = useRoute()
   // 특정 창 주소로 바로 들어온 사람에게는 여는 장면을 건너뜁니다.
   const [opened, setOpened] = useState(false)
-  if (!opened && route !== '' && route !== 'resume') setOpened(true)
+  const isResume = route === 'resume' || route === 'resume-en'
+  if (!opened && route !== '' && !isResume) setOpened(true)
   const open = useCallback(() => setOpened(true), [])
 
   // 이력서에서 돌아갈 맥북 화면
   const last = useRef('')
   useEffect(() => {
-    if (route !== 'resume') last.current = route
-  }, [route])
+    if (!isResume) last.current = route
+  }, [route, isResume])
 
-  if (route === 'resume') return <Resume fromMac={opened} onLeave={() => go(opened ? last.current : '')} />
+  if (isResume)
+    return <Resume lang={route === 'resume-en' ? 'en' : 'ko'} fromMac={opened} onLeave={() => go(opened ? last.current : '')} />
   if (opened)
     return (
       <Desktop
