@@ -12,9 +12,9 @@ export const content: Content = {
     role: '프로덕트 엔지니어 (프론트엔드)',
     intro: '생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다.',
     summary: [
-      '4년 차 프론트엔드 개발자로, 이커머스 상품 분석 서비스와 파마리서치 B2B 플랫폼을 만들어 왔습니다.',
+      '4년 차 프론트엔드 개발자로, 파마리서치 B2B 플랫폼의 1차 구축 PL을 거쳐 메인 프론트엔드를 맡고 있습니다.',
       '아이템스카우트의 React 전환을 주도해, 4인이 약 2~3개월 만에 핵심 기능을 옮겼습니다.',
-      'iOS, Android 앱 Inuna를 혼자 개발해 출시했고, 개발 도구 Checkly, Doxen, Native Tab Merge를 공개했습니다.',
+      '직접 만든 문서 도구 Doxen과 QA 도구 Checkly를 회사 업무에 쓰고, AI 더빙 앱 Inuna를 혼자 개발해 출시했습니다.',
     ],
     facts: [
       { label: '경력', value: '3년 9개월 (2027.01 기준)' },
@@ -56,7 +56,8 @@ export const content: Content = {
       retrospective: '',
       brief: [
         '1차 구축에서 PL을 맡아 플랫폼 사이트와 백오피스 2개를 구축하고, 2차부터 메인 프론트엔드로 개발',
-        '흩어진 프로젝트 문서를 GitHub로 통일하고 직접 만든 Doxen을 도입해, 비개발자도 필요한 문서를 직접 찾도록 개선',
+        '문서가 흩어져 기능마다 올바른 자료를 찾기 어렵던 문제를, 문서 관리를 GitHub 한 곳으로 통일해 해결',
+        '직접 만든 Doxen으로 문서 사이트를 도입. 폴더별 탐색과 AI 문서 찾기, 접근 권한을 제공해 비개발자도 필요한 문서를 직접 확인',
       ],
     },
     {
@@ -203,6 +204,7 @@ export const content: Content = {
       brief: [
         '저장소의 Markdown 폴더를 검색 가능한 문서 사이트로 만드는 npm 패키지를 개발해 회사 프로젝트에 도입',
         'AI 문서 검색의 분석 작업을 질문 시점에서 빌드 시점으로 옮겨, 첫 답변 전에 모든 문서를 분석하던 대기 제거',
+        'AI 답변의 인용문이 원문에 있는지, 숫자가 근거와 맞는지 확인한 뒤에만 보여 주도록 설계',
       ],
     },
     {
@@ -257,8 +259,9 @@ export const content: Content = {
       ],
       retrospective: '',
       brief: [
-        '브라우저 시나리오와 API 테스트를 실행하는 데스크톱 앱을 macOS, Windows, Linux용으로 공개하고 회사 업무에 활용',
+        '브라우저 시나리오와 API 테스트를 실행하는 데스크톱 앱 개발. Chromium을 앱에 함께 담아 별도 설치 없이 실행',
         '다른 개발자가 합류하기 전에 1,090줄이던 화면 파일을 416줄로 나누고 규칙을 문서화해, 기능별로 나눠 개발할 수 있는 구조 마련',
+        'GitHub Actions로 macOS, Windows, Linux 설치 파일의 빌드와 배포를 자동화하고 v1.0.0 공개',
       ],
     },
     {
@@ -310,7 +313,7 @@ export const content: Content = {
       ],
       retrospective: '',
       brief: [
-        '흩어진 VS Code 창을 탭 하나로 합치는 확장 프로그램 개발. 검증한 VS Code 버전을 1개에서 9개로 확대',
+        '흩어진 VS Code 창을 탭 하나로 합치는 확장 프로그램 개발. 검증한 버전에서만 동작하고 실패하면 원본을 복구하도록 설계',
       ],
     },
     {
@@ -363,7 +366,8 @@ export const content: Content = {
       ],
       projects: ['work'],
       extra: [
-        'React Native 사내 스터디를 스터디장으로 주도해, 앱 개발이 처음인 동료들과 기획부터 출시까지 진행',
+        '직접 만든 QA 도구 Checkly를 회사 업무의 테스트에 활용',
+        'React Native 사내 스터디를 스터디장으로 주도. 앱 개발이 처음인 동료들과 기획부터 출시까지 진행해 실제 사용자에게 제공',
       ],
       scope: '1차 구축에서는 PL을 맡았고, 2차부터는 메인 프론트엔드 개발자로 일했습니다.',
     },
@@ -371,7 +375,7 @@ export const content: Content = {
       company: '(주)문리버',
       title: '프론트엔드 챕터 (인턴 2022.08 – 2022.11)',
       period: '2022.12 – 2025.03',
-      about: '네이버쇼핑 판매자를 위한 키워드 분석 서비스 아이템스카우트를 운영하는 회사입니다.',
+      about: '네이버쇼핑 키워드 분석 서비스 아이템스카우트를 운영하는 회사입니다.',
       achievements: [
         'Vue로 만든 아이템스카우트의 React 전환을 주도해, 4인이 약 2~3개월 만에 핵심 기능을 옮겼습니다.',
         '클린 아키텍처 기반의 FSD 구조를 설계해, 기능을 추가하고 새로 합류한 사람이 적응하기 쉽게 만들었습니다.',
@@ -394,7 +398,7 @@ export const content: Content = {
     {
       group: '주력',
       items: [
-        { name: 'TypeScript', evidence: 'Checkly를 TypeScript로 작성했습니다.' },
+        { name: 'TypeScript', evidence: 'Checkly와 Inuna를 TypeScript로 작성했습니다.' },
         { name: 'React', evidence: '문리버의 Vue 서비스를 React로 옮겼고, 파마리서치 B2B 플랫폼과 Checkly를 만들었습니다.' },
         { name: 'TanStack Query', evidence: 'React 전환과 Inuna에서 서버 데이터를 관리하는 데 썼습니다.' },
         { name: 'Zustand', evidence: '전역 상태와 화면 상태를 나눠 관리하는 데 썼습니다.' },
@@ -416,8 +420,10 @@ export const content: Content = {
     {
       group: 'AI',
       items: [
-        { name: 'AI 코딩 도구', evidence: '개인 프로젝트의 설계, 구현, 테스트에 쓰고 결과는 직접 실행하고 테스트해 확인합니다.' },
-        { name: 'AI 기능 개발', evidence: 'Doxen의 문서 도우미, Checkly의 AI 테스트 실행, Inuna의 음성 더빙을 만들었습니다.' },
+        { name: 'AI 도구를 활용한 개발', evidence: '개인 프로젝트의 설계, 구현, 테스트에 쓰고 결과는 직접 실행하고 테스트해 확인합니다.' },
+        { name: '임베딩 기반 문서 검색', evidence: 'Doxen에서 질문과 뜻이 가까운 문서를 찾아 근거와 함께 답하는 문서 도우미를 만들었습니다.' },
+        { name: 'AI 음성 더빙', evidence: 'Inuna에서 내 목소리로 만든 음성을 영상의 대사 구간에 맞추는 기능을 만들었습니다.' },
+        { name: 'AI 테스트 실행', evidence: 'Checkly에서 Excel 테스트 케이스를 AI와 Chromium으로 실행하는 기능을 만들었습니다.' },
       ],
     },
     {

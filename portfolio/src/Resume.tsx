@@ -39,8 +39,10 @@ const ProjectBrief = ({ p }: { p: Project }) => (
       ))}
     </p>
     <Lines items={p.brief} />
-    {p.stack.length > 0 && <p className="stack">기술: {plain(p.stack)}</p>}
-    {p.links.length > 0 && <Links links={p.links} />}
+    <div className="stack">
+      {p.stack.length > 0 && <p>기술: {plain(p.stack)}</p>}
+      {p.links.length > 0 && <Links links={p.links} />}
+    </div>
   </div>
 )
 

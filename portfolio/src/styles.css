@@ -366,7 +366,8 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
 .headline > span, .stack { color: var(--soft); }
 .resume .meta span + span::before { content: '·'; margin: 0 7px; }
 .resume .brief .lines { margin: 8px 0 0; }
-.resume .stack { margin-top: 8px; }
+.resume .stack { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 8px; }
+.resume .stack .links { margin: 0; }
 .resume section > .brief + .brief { padding-top: 18px; border-top: 1px solid var(--line); }
 .resume dl.rows { margin-top: 12px; }
 .resume dl.rows > div:first-child { border-top: 0; }
