@@ -89,9 +89,9 @@ export const content: Content = {
       name: 'Checkly',
       kind: '개인',
       tagline: '브라우저 시나리오와 API 테스트를 작성하고 실행하는 데스크톱 QA 도구',
-      period: todo('YYYY.MM – YYYY.MM'),
-      team: todo('참여 인원'),
-      role: todo('맡은 범위와 기여도'),
+      period: '2026.08 – 2026.12',
+      team: '개발 3인',
+      role: '앱 초기 구현, 시나리오 편집과 실행, 디자인 시스템, 배포 자동화',
       stack: ['TypeScript', 'React', 'Electron', 'Playwright', 'Supabase', 'Storybook'],
       links: [{ label: 'GitHub', url: 'https://github.com/ph-1dnjs/checkly' }],
       images: [{ src: 'projects/checkly-icon.png', alt: 'Checkly 앱 아이콘' }],
@@ -101,7 +101,39 @@ export const content: Content = {
         'Swagger/OpenAPI 명세를 불러와 API 요청과 시나리오를 작성하고 실행합니다.',
         'Excel 테스트 케이스를 가져와 AI와 Chromium으로 실행합니다.',
       ],
-      cases: [emptyCase()],
+      cases: [
+        {
+          title: '두 파일에 몰린 코드를 나눠 여러 명이 함께 개발할 수 있게 만든 일',
+          problem:
+            '혼자 만들던 앱에 다른 개발자가 합류할 시점이었습니다. 메인 프로세스는 main.ts 660줄, 화면은 App.tsx 1,090줄에 모여 있어 서로 다른 기능을 만들어도 같은 파일을 고쳐야 했습니다.',
+          cause:
+            '파일 저장, 시나리오 실행, 영상, 업데이트처럼 관심사가 다른 코드가 한 파일에 있었고, 화면 이동과 시나리오 편집, 실행 상태도 한 컴포넌트가 모두 들고 있었습니다.',
+          decision:
+            '기능 변경과 구조 변경을 섞지 않았습니다. 동작, IPC 채널 이름, 저장 경로는 그대로 두고 코드의 위치만 옮겨, 문제가 생겼을 때 원인을 좁힐 수 있게 했습니다.',
+          action:
+            '메인 프로세스를 기능별 모듈로, App.tsx를 이동, 시나리오, 실행을 맡는 훅 세 개로 나눴습니다. 한 달 뒤에는 도메인마다 IPC 등록과 preload 연결을 스스로 갖게 하고 main.ts는 도메인 목록만 조립하게 했습니다. 새 파일을 두는 규칙은 문서로 남겼습니다.',
+          result:
+            '분리한 다음 날부터 API 테스트 메뉴를 시작으로 다른 개발자의 기능이 합쳐졌고, 이후 API 테스트와 화면 테스트가 각자의 폴더에서 개발됐습니다. 두 번째 정리에서도 IPC 채널 39개는 바뀌지 않았습니다.',
+          metrics: [
+            { label: 'App.tsx', before: '1,090줄', after: '416줄', how: '커밋 전후 파일의 줄 수 (2026.09.07)' },
+            { label: 'main.ts', before: '660줄', after: '158줄', how: '커밋 전후 파일의 줄 수 (2026.09.07)' },
+            { label: 'preload.ts', before: '161줄', after: '19줄', how: '커밋 전후 파일의 줄 수 (2026.10.06)' },
+          ],
+        },
+        {
+          title: '설치한 앱에서도 테스트용 브라우저가 실행되게 한 일',
+          problem:
+            'Checkly는 Chromium을 직접 띄워 시나리오를 실행합니다. 설치 파일로 배포하려면 사용자의 컴퓨터에 개발 환경이 없어도 브라우저가 실행되어야 했습니다.',
+          cause:
+            'Playwright는 기본적으로 개발자 컴퓨터의 캐시 폴더에서 브라우저를 찾습니다. 게다가 Electron은 앱 파일을 asar라는 하나의 묶음으로 만드는데, 그 안에 든 실행 파일은 프로세스로 띄울 수 없습니다.',
+          decision:
+            '브라우저를 앱에 함께 담았습니다. 설치 파일이 커지는 대신, 사용자가 따로 설치할 것이 없고 모두 같은 버전의 브라우저로 테스트합니다.',
+          action:
+            'Chromium을 프로젝트 안에 설치해 asar 밖으로 꺼내고, 실행 경로를 그 위치로 바꿨습니다. 태그를 올리면 GitHub Actions가 macOS, Windows, Linux 설치 파일을 만들어 릴리스에 올리게 하고, 앱 안에 업데이트 확인과 설치 기능을 넣었습니다. 등록하지 않은 서명 키가 빈 문자열로 전달되어 macOS 빌드가 실패하던 문제도 고쳤습니다.',
+          result: 'v1.0.0을 세 운영체제용 설치 파일로 공개했습니다. 사용자는 파일 하나를 설치하면 시나리오를 실행할 수 있습니다.',
+          metrics: [],
+        },
+      ],
       retrospective: todo('다시 한다면 무엇을 다르게 할까요?'),
     },
     {
@@ -109,9 +141,9 @@ export const content: Content = {
       name: 'Native Tab Merge',
       kind: '개인',
       tagline: '여러 VS Code 창을 macOS 네이티브 탭 하나로 합치는 확장 프로그램',
-      period: todo('YYYY.MM – YYYY.MM'),
-      team: todo('참여 인원'),
-      role: todo('맡은 범위와 기여도'),
+      period: '2026.12',
+      team: '1인 개발',
+      role: '기획, 개발, 테스트, 배포 전체',
       stack: ['JavaScript', 'VS Code Extension API', 'macOS'],
       links: [{ label: 'GitHub', url: 'https://github.com/ph-1dnjs/native-tab-merge' }],
       images: [{ src: 'projects/native-tab-merge.png', alt: '프로젝트 다섯 개가 상단 탭으로 합쳐진 VS Code 화면' }],
@@ -123,10 +155,32 @@ export const content: Content = {
       ],
       cases: [
         {
-          ...emptyCase(),
           title: '프로젝트를 여러 개 열면 창이 흩어지는 문제',
+          problem: '프론트엔드와 백엔드를 오가며 일하면 VS Code 창이 여러 개 열리고, 필요한 창을 찾는 일이 반복됩니다.',
+          cause:
+            'VS Code에는 창을 탭으로 합치는 명령이 있지만 직접 실행해야 합니다. 시작할 때는 창이 제각각 늦게 복원되어 한 번 합치는 것으로는 부족했습니다.',
+          decision:
+            '창에 포커스가 올 때마다 합치지 않고, 시작 후 25초 안의 정해진 네 시점에만 확인합니다. 늦게 연 창은 직접 합쳐야 하지만, 작업 중에 창이 저절로 바뀌는 일이 없습니다.',
+          action:
+            '새로 복원된 창이 있을 때만 병합하도록 창들이 시작 시각을 공유하게 했습니다. 상태 표시줄 버튼과 단축키를 추가하고, 탭에는 파일 이름 대신 프로젝트 폴더 이름이 보이게 했습니다.',
+          result: 'VS Code를 다시 열면 복원된 창이 탭으로 모이고, 프로젝트마다 열린 파일과 터미널은 그대로 유지됩니다.',
+          metrics: [],
+        },
+        {
+          title: 'VS Code 설치 파일을 고치면서도 안전하게 되돌리는 문제',
           problem:
-            '프론트엔드와 백엔드를 오가며 일하면 VS Code 창이 여러 개 열리고, 필요한 창을 찾는 일이 반복됩니다.',
+            '탭에 색을 입히고 한 줄로 배치하려면 VS Code의 설치 파일을 고쳐야 했습니다. 잘못되면 편집기가 열리지 않을 수 있습니다.',
+          cause:
+            '확장 API로는 창 탭의 모양을 바꿀 수 없습니다. 또 확장을 지워도 고친 파일은 남고, 원본으로 되돌린 뒤에도 이전에 컴파일된 캐시가 쓰이면 빈 창이 뜰 수 있었습니다.',
+          decision:
+            '지원 범위를 넓히기보다 확인한 버전만 허용했습니다. 파일의 해시가 검증한 값과 다르면 아무것도 고치지 않습니다. 새 VS Code가 나올 때마다 확인해야 하지만, 기본 탭 병합은 어느 버전에서나 쓸 수 있게 분리했습니다.',
+          action:
+            '원본을 백업한 뒤 임시 파일에 쓰고 교체하며, 중간에 실패하면 바꾼 파일을 모두 되돌립니다. 확장을 지우면 종료할 때 원본을 복구하고, 테마를 바꿀 때 컴파일 캐시도 함께 비웁니다.',
+          result:
+            '색상 탭은 선택해서 켜는 실험 기능으로 제공하고, 적용 전에 위험과 복구 방법을 안내합니다. 패치와 복구 과정은 자동 테스트로 확인합니다.',
+          metrics: [
+            { label: '검증한 VS Code 버전', before: '1개', after: '9개', how: '첫 버전 1.1.0과 1.4.9의 지원 목록 비교' },
+          ],
         },
       ],
       retrospective: todo('다시 한다면 무엇을 다르게 할까요?'),
@@ -136,9 +190,9 @@ export const content: Content = {
       name: 'Doxen',
       kind: '개인',
       tagline: '설정 파일 하나로 Markdown 폴더를 검색 가능한 팀 문서 사이트로 만드는 npm 패키지',
-      period: todo('YYYY.MM – YYYY.MM'),
-      team: todo('참여 인원'),
-      role: todo('맡은 범위와 기여도'),
+      period: '2026.10 – 2026.12',
+      team: '개발 3인',
+      role: '패키지 초기 구현, 검색, 비공개 배포, 댓글, 문서 도우미, npm 배포',
       stack: ['Node.js', 'esbuild', 'markdown-it', 'Cloudflare Pages', 'Playwright'],
       links: [
         { label: 'npm', url: 'https://www.npmjs.com/package/@unana_dev/doxen' },
@@ -151,7 +205,22 @@ export const content: Content = {
         'Mermaid 다이어그램과 Excel 파일을 문서 안에서 바로 봅니다.',
         'Cloudflare Pages와 Access로 팀 문서를 비공개로 배포합니다.',
       ],
-      cases: [emptyCase()],
+      cases: [
+        {
+          title: '문서가 많아질수록 문서 도우미의 첫 답변이 늦어지는 문제',
+          problem:
+            '문서 도우미는 질문과 관련된 문서를 찾아 출처와 함께 답합니다. 첫 버전은 처음 질문할 때 브라우저가 모든 문서를 분석해, 문서가 많을수록 오래 기다려야 했습니다.',
+          cause:
+            '의미 검색에 쓰는 문서 벡터를 방문자마다, 그것도 질문하는 순간에 계산하고 있었습니다. 탭을 닫으면 결과가 사라져 같은 계산을 반복했습니다.',
+          decision:
+            '먼저 키워드가 겹치는 후보 24개만 분석해 봤습니다. 계산은 줄지만 표현이 다른 문서를 놓치는 한계가 있었습니다. 그래서 계산을 빌드 시점으로 옮겼습니다. 첫 빌드가 길어지는 대신 모든 문서를 검색 대상으로 둘 수 있습니다.',
+          action:
+            '빌드할 때 문서 벡터를 만들어 사이트와 함께 배포하고, 내용이 바뀌지 않은 구간은 이전 결과를 재사용하게 했습니다. 답변은 인용문이 원문에 실제로 있는지, 숫자가 근거와 맞는지 확인한 뒤에만 보여 줍니다.',
+          result:
+            'Workers AI를 연결한 사이트에서는 방문자가 미리 만든 인덱스를 함께 쓰므로, 브라우저는 질문 하나만 분석하면 됩니다. 아직 실험 기능이며, 실패하면 검색, 생성, 근거 확인 중 어느 단계였는지 알려 줍니다.',
+          metrics: [],
+        },
+      ],
       retrospective: todo('다시 한다면 무엇을 다르게 할까요?'),
     },
   ],
@@ -196,18 +265,28 @@ export const content: Content = {
         { name: 'Electron', evidence: 'macOS, Windows, Linux용 데스크톱 앱 Checkly를 만들었습니다.' },
         { name: 'Playwright', evidence: 'Checkly의 시나리오 실행 엔진과 Doxen의 브라우저 테스트에 썼습니다.' },
         { name: 'Node.js', evidence: '문서 사이트를 만드는 CLI Doxen을 npm에 배포했습니다.' },
+        { name: 'GitHub Actions', evidence: 'Checkly의 세 운영체제 설치 파일과 Doxen의 npm 배포를 자동화했습니다.' },
       ],
     },
     {
       group: '협업',
-      items: [{ name: todo('협업 도구나 프로세스'), evidence: todo('팀에서 어떻게 썼고 무엇이 나아졌는지') }],
+      items: [
+        { name: 'Storybook', evidence: 'Checkly의 색상, 글자, 간격, 아이콘 규칙과 공용 컴포넌트를 정리했습니다.' },
+        { name: todo('회사에서 쓰는 협업 도구나 프로세스'), evidence: todo('팀에서 어떻게 썼고 무엇이 나아졌는지') },
+      ],
     },
   ],
 
   // 일하는 방식. 형용사보다 실제로 있었던 일을 적습니다.
   principles: [
-    { title: todo('원칙 1. 예: "추측보다 측정을 먼저 합니다"'), body: todo('이 원칙이 드러난 실제 사례 두세 문장') },
-    { title: todo('원칙 2. 협업에 대한 것'), body: todo('의견이 갈렸을 때 어떻게 풀었는지') },
+    {
+      title: '함께 일할 자리를 먼저 만듭니다',
+      body: 'Checkly에 다른 개발자가 합류하기 전날, 1,000줄이 넘던 화면 파일과 메인 프로세스를 기능별로 나누고 새 파일을 두는 규칙을 문서로 남겼습니다. 동작은 바꾸지 않고 구조만 옮겼습니다.',
+    },
+    {
+      title: '되돌릴 수 있게 만듭니다',
+      body: 'Native Tab Merge의 색상 탭은 VS Code 설치 파일을 고칩니다. 그래서 확인한 버전에서만 동작하고, 원본을 백업하며, 실패하거나 확장을 지우면 처음 상태로 돌아가게 했습니다.',
+    },
     { title: todo('원칙 3. 성장에 대한 것'), body: todo('최근에 배워서 일에 적용한 것') },
   ],
 
