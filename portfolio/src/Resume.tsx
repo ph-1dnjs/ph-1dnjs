@@ -1,8 +1,19 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { content } from './content.ts'
 import { BackArrow, DoorGlyph, SaveGlyph } from './icons.tsx'
 import { has, isTodo, type Content, type Project, type Text } from './types.ts'
 import { Links, T } from './ui.tsx'
+
+/** 왼쪽 좁은 열에 이름, 오른쪽에 내용을 두는 한 묶음 */
+const Section = ({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) => (
+  <section>
+    <div className="rail">
+      <h2 lang="en">{title}</h2>
+      {note}
+    </div>
+    <div className="body">{children}</div>
+  </section>
+)
 
 const Lines = ({ items }: { items: Text[] }) => (
   <ul className="lines">
@@ -48,10 +59,9 @@ const ProjectBrief = ({ p }: { p: Project }) => (
 
 const Records = ({ title, items }: { title: string; items: Content['education'] }) =>
   items.length > 0 && (
-    <section>
-      <h2>{title}</h2>
+    <Section title={title}>
       {items.map((e, i) => (
-        <div className="entry" key={i}>
+        <div className="record" key={i}>
           <div className="headline">
             <h3>
               <T v={e.title} />
@@ -67,7 +77,7 @@ const Records = ({ title, items }: { title: string; items: Content['education'] 
           )}
         </div>
       ))}
-    </section>
+    </Section>
   )
 
 /** 본명, 전화번호처럼 공개하지 않을 값. 내 컴퓨터의 `npm run dev`에서만 읽고, 빌드한 사이트에는 들어가지 않습니다. */
@@ -107,31 +117,56 @@ export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => 
       </div>
       <article>
         <header>
-          <h1>{local.name || profile.name}</h1>
-          <p className="lead">{profile.role}</p>
-          <div className="links">
-            {local.phone && <a href={`tel:${local.phone}`}>{local.phone}</a>}
-            {has(contact.email) &&
-              (isTodo(contact.email) ? <T v={contact.email} /> : <a href={`mailto:${contact.email}`}>{contact.email}</a>)}
-            {contact.links.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-                {l.url.replace(/^https?:\/\//, '')}
-              </a>
-            ))}
+          <div>
+            <h1>{local.name || profile.name}</h1>
+            <p className="lead">{profile.role}</p>
           </div>
-          <Lines items={profile.summary} />
+          <dl className="reach">
+            {local.phone && (
+              <div>
+                <dt lang="en">Phone</dt>
+                <dd>
+                  <a href={`tel:${local.phone}`}>{local.phone}</a>
+                </dd>
+              </div>
+            )}
+            {has(contact.email) && (
+              <div>
+                <dt lang="en">Email</dt>
+                <dd>{isTodo(contact.email) ? <T v={contact.email} /> : <a href={`mailto:${contact.email}`}>{contact.email}</a>}</dd>
+              </div>
+            )}
+            {contact.links.map((l) => (
+              <div key={l.url}>
+                <dt>{l.label}</dt>
+                <dd>
+                  <a href={l.url} target="_blank" rel="noreferrer">
+                    {l.url.replace(/^https?:\/\//, '')}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </header>
 
+        {profile.summary.some(has) && (
+          <Section title="Profile">
+            <Lines items={profile.summary} />
+          </Section>
+        )}
+
         {jobs.length > 0 && (
-          <section>
-            <h2>
-              경력{' '}
-              {total && has(total) && (
-                <small>
+          <Section
+            title="Experience"
+            note={
+              total &&
+              has(total) && (
+                <p>
                   <T v={total} />
-                </small>
-              )}
-            </h2>
+                </p>
+              )
+            }
+          >
             {jobs.map((j, i) => {
               const mine = projects.filter((p) => j.projects.includes(p.id) && p.brief.length > 0)
               return (
@@ -163,21 +198,19 @@ export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => 
                 </div>
               )
             })}
-          </section>
+          </Section>
         )}
 
         {personal.length > 0 && (
-          <section>
-            <h2>개인 프로젝트</h2>
+          <Section title="Projects">
             {personal.map((p) => (
               <ProjectBrief key={p.id} p={p} />
             ))}
-          </section>
+          </Section>
         )}
 
         {skills.length > 0 && (
-          <section>
-            <h2>기술</h2>
+          <Section title="Skills">
             <dl className="rows">
               {skills
                 .filter((g) => g.items.length > 0)
@@ -188,11 +221,11 @@ export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => 
                   </div>
                 ))}
             </dl>
-          </section>
+          </Section>
         )}
 
-        <Records title="활동과 수상" items={activities} />
-        <Records title="학력" items={local.school ? [{ ...education[0], title: local.school }, ...education.slice(1)] : education} />
+        <Records title="Activities" items={activities} />
+        <Records title="Education" items={local.school ? [{ ...education[0], title: local.school }, ...education.slice(1)] : education} />
       </article>
     </main>
   )

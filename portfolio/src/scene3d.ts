@@ -188,6 +188,8 @@ const printPage = (page: number) =>
   canvasTexture(1050, 1485, (c) => {
     const font = '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif'
     const left = 100
+    /** 글을 쓰기 시작하는 자리. 제목 다음부터는 오른쪽 열입니다. */
+    let x = left
     const right = 950
     let y = 150
     c.fillStyle = '#fff'
@@ -196,46 +198,50 @@ const printPage = (page: number) =>
       c.font = `${weight} ${size}px ${font}`
       c.fillStyle = color
       let shown = s
-      while (c.measureText(shown).width > right - left) shown = `${shown.slice(0, -2)}…`
-      c.fillText(shown, left, y)
+      while (c.measureText(shown).width > right - x) shown = `${shown.slice(0, -2)}…`
+      c.fillText(shown, x, y)
       y += size * 1.65
     }
     // 아직 채우지 않은 자리는 회색 막대로 둡니다.
     const bar = (w: number) => {
       c.fillStyle = '#d9d9de'
-      c.fillRect(left, y - 18, (right - left) * w, 14)
+      c.fillRect(x, y - 18, (right - x) * w, 14)
       y += 38
     }
     const text = (v: Text, size: number, weight: number, w: number) => (isTodo(v) || !v ? bar(w) : line(v, size, weight))
     const heading = (s: string) => {
-      y += 34
-      line(s, 38, 700)
+      y += 12
       c.fillStyle = '#1d1d1f'
-      c.fillRect(left, y - 46, right - left, 3)
-      y += 8
+      c.fillRect(left, y - 36, right - left, 2)
+      y += 14
+      c.font = `650 26px ${font}`
+      c.fillStyle = '#5a3fd0'
+      c.fillText(s, left, y)
+      x = left + 200
     }
     c.strokeStyle = '#b9b5ae'
     c.lineWidth = 5
     c.strokeRect(0, 0, 1050, 1485)
     const { profile, jobs, projects, skills } = content
     if (page === 0) {
-      line(profile.name, 84, 800)
+      line(profile.name, 104, 700)
+      y -= 50
       line(profile.role, 34, 500, '#5f5f64')
-      y += 10
+      heading('Profile')
       for (const [i, s] of profile.summary.entries()) text(s, 24, 400, 0.9 - i * 0.15)
-      heading('경력')
+      heading('Experience')
       for (const j of jobs.slice(0, 2)) {
         text(j.company, 30, 700, 0.3)
         for (const [i, s] of j.achievements.slice(0, 3).entries()) text(s, 24, 400, 0.85 - i * 0.1)
         y += 14
       }
-      heading('프로젝트')
+      heading('Projects')
       for (const p of projects.slice(0, 4)) {
         text(p.name, 28, 700, 0.35)
         text(p.tagline, 24, 400, 0.8)
       }
     } else {
-      heading(['프로젝트', '기술', '학력'][page - 1])
+      heading(['Projects', 'Skills', 'Education'][page - 1])
       if (page === 2) for (const s of skills.flatMap((g) => g.items)) text(s.name, 26, 600, 0.3)
       for (let i = 0; y < 1360; i++) bar(0.95 - ((i * 37) % 50) / 100)
     }

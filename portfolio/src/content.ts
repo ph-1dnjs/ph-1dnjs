@@ -474,7 +474,7 @@ export const content: Content = {
     email: 'unana.dev@gmail.com',
     links: [
       { label: 'GitHub', url: 'https://github.com/ph-1dnjs' },
-      { label: '블로그', url: 'https://velog.io/@hyphen_' },
+      { label: 'Blog', url: 'https://velog.io/@hyphen_' },
     ],
   },
 }
