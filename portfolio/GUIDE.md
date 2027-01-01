@@ -178,5 +178,5 @@ README에 나온 기능을 보고 고른 후보입니다. 실제로 고민했던
 | `src/apps.tsx` | 각 창의 내용 |
 | `src/Resume.tsx` | 이력서와 인쇄 |
 | `src/icons.tsx` | 앱, 폴더, 메뉴 막대 아이콘 |
-| `src/wallpaper.jpg` | 배경 화면. 같은 이름의 가로 이미지로 바꾸면 3D 화면에도 반영됩니다 |
+| `src/wallpaper.jpg` | 배경 화면. 같은 이름의 이미지로 바꾸면 가운데를 기준으로 화면을 채우며, 3D 화면에도 반영됩니다 |
 | `src/styles.css` | 색과 배치. 맨 위 `:root`에서 강조색을 바꿉니다 |

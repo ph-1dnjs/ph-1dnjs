@@ -112,7 +112,10 @@ const buildKeyboard = (y: number, envMap: THREE.Texture) => {
 
 const lockScreen = (image: HTMLImageElement, name: string) =>
   canvasTexture(1812, 1176, (c) => {
-    c.drawImage(image, 0, 0, 1812, 1176)
+    // 데스크탑의 배경(cover)과 똑같이, 비율을 지키며 가운데를 채웁니다.
+    const scale = Math.max(1812 / image.naturalWidth, 1176 / image.naturalHeight)
+    const [w, h] = [image.naturalWidth * scale, image.naturalHeight * scale]
+    c.drawImage(image, (1812 - w) / 2, (1176 - h) / 2, w, h)
     c.fillStyle = '#fff'
     c.textAlign = 'center'
     const now = new Date()
