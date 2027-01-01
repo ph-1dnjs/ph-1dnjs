@@ -13,7 +13,7 @@ export const content: Content = {
     role: '프로덕트 엔지니어 (프론트엔드)',
     intro: '생각을 현실로 만들고, 그 결과를 세상에 보여주는 것을 좋아합니다.',
     summary: [
-      '4년 차 프론트엔드 개발자로, 이커머스 상품 분석 서비스와 제약사 B2B 플랫폼을 만들어 왔습니다.',
+      '4년 차 프론트엔드 개발자로, 이커머스 상품 분석 서비스와 파마리서치 B2B 플랫폼을 만들어 왔습니다.',
       'Vue 서비스의 React 전환을 주도해 페이지 로딩과 빌드 속도를 약 40% 개선했습니다.',
       'iOS, Android 앱 Inuna를 혼자 개발해 출시했고, 개발 도구 Checkly, Doxen, Native Tab Merge를 공개했습니다.',
     ],
@@ -29,9 +29,9 @@ export const content: Content = {
   projects: [
     {
       id: 'work',
-      name: '제약사 B2B 플랫폼',
+      name: '파마리서치 B2B 플랫폼',
       kind: '회사',
-      tagline: '제약사의 기업 고객용 플랫폼 사이트와 이를 운영하는 백오피스 2개를 구축한 프로젝트',
+      tagline: '파마리서치의 기업 고객용 플랫폼 사이트와 이를 운영하는 백오피스 2개를 구축한 프로젝트',
       period: todo('YYYY.MM – YYYY.MM'),
       team: todo('예: 프론트엔드 2, 백엔드 3, 디자이너 1'),
       role: '1차 구축 PL, 2차부터 메인 프론트엔드',
@@ -299,7 +299,7 @@ export const content: Content = {
       period: '2025.08 – 재직 중',
       about: 'SI 솔루션을 제공하고 자사 서비스를 운영하는 회사입니다.',
       achievements: [
-        '제약사 B2B 플랫폼 사이트와 백오피스 2개를 구축했습니다.',
+        '파마리서치 B2B 플랫폼 사이트와 백오피스 2개를 구축했습니다.',
         '흩어진 프로젝트 문서를 GitHub로 통일하고, 직접 만든 문서 사이트 도구 Doxen을 도입했습니다.',
         'React Native 사내 스터디를 스터디장으로 이끌며, 앱 개발이 처음인 동료들과 기획부터 출시까지 경험했습니다.',
       ],
@@ -327,7 +327,7 @@ export const content: Content = {
       group: '주력',
       items: [
         { name: 'TypeScript', evidence: 'Checkly를 TypeScript로 작성했습니다.' },
-        { name: 'React', evidence: '문리버의 Vue 서비스를 React로 옮겼고, 제약사 B2B 플랫폼과 Checkly를 만들었습니다.' },
+        { name: 'React', evidence: '문리버의 Vue 서비스를 React로 옮겼고, 파마리서치 B2B 플랫폼과 Checkly를 만들었습니다.' },
         { name: 'TanStack Query', evidence: 'React 전환과 Inuna에서 서버 데이터를 관리하는 데 썼습니다.' },
         { name: 'Vue.js, Next.js, Flutter', evidence: '문리버에서 웹과 앱을 개발하는 데 썼습니다.' },
       ],
