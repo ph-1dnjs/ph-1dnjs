@@ -32,7 +32,7 @@ export const content: Content = {
     summary: [
       todo('1줄: 연차와 도메인. 예: "N년차, OO 서비스의 웹 프론트엔드를 만들어 왔습니다."'),
       todo('2줄: 가장 큰 성과 하나를 숫자와 함께.'),
-      'iOS 앱 Inuna를 App Store에 출시했고, 개발 도구 Checkly, Doxen, Native Tab Merge를 공개했습니다.',
+      'iOS, Android 앱 Inuna를 혼자 개발해 출시했고, 개발 도구 Checkly, Doxen, Native Tab Merge를 공개했습니다.',
     ],
     facts: [
       { label: '경력', value: todo('총 N년 N개월') },
@@ -65,11 +65,14 @@ export const content: Content = {
       name: 'Inuna',
       kind: '개인',
       tagline: '내 목소리로 영상과 텍스트를 더빙하고, 일상과 작품을 함께 나누는 소셜 앱',
-      period: todo('YYYY.MM – 운영 중'),
-      team: todo('1인 개발인지, 함께한 사람이 있는지'),
-      role: todo('기획, 디자인, 개발, 출시 중 직접 한 것'),
-      stack: [todo('앱, 서버, AI 음성에 쓴 기술')],
-      links: [{ label: 'App Store', url: 'https://apps.apple.com/kr/app/inuna/id6828375224' }],
+      period: '2026.01 – 운영 중',
+      team: '1인 개발 (초기 Supabase DB 설정은 백엔드 개발자가 도움)',
+      role: '앱과 서버 개발, 더빙 음성 처리, 스토어 출시와 운영',
+      stack: ['React Native', 'TypeScript', 'TanStack Query', 'NativeWind', 'Supabase', 'Cloudflare Workers', 'Firebase'],
+      links: [
+        { label: 'App Store', url: 'https://apps.apple.com/kr/app/inuna/id6828375224' },
+        { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.inunagram' },
+      ],
       images: [
         { src: 'projects/inuna-1.jpg', alt: 'Inuna 시작 화면' },
         { src: 'projects/inuna-2.jpg', alt: 'Inuna 앱 화면 두 번째' },
@@ -81,8 +84,35 @@ export const content: Content = {
         '다른 사람과 역할을 나눠 하나의 장면을 완성합니다.',
         '완성한 더빙과 사진, 영상을 피드와 스토리에 올리고 좋아요와 댓글로 소통합니다.',
       ],
-      cases: [emptyCase()],
-      retrospective: todo('출시하고 나서 사용자에게 배운 것'),
+      cases: [
+        {
+          title: '앱을 쓰지 않아도 서버 호출이 쌓이던 문제',
+          problem: '새 작업이 없어도 앱과 작업 서버가 계속 상태를 확인해, 무료 플랜으로 운영하는 서버의 사용량이 늘었습니다.',
+          cause:
+            '호출 기록을 보니 서버 함수 호출의 약 90%가 할 일이 없는 작업 서버의 확인 요청이었습니다. 앱도 화면마다 짧은 간격으로 목록을 다시 불러오고 있었습니다.',
+          decision:
+            '모든 확인을 똑같이 늦추지 않고, 진행 중인 작업이 있을 때만 자주 확인하게 했습니다. 대신 평소 목록은 조금 늦게 갱신될 수 있습니다.',
+          action:
+            '할 일이 있는지만 묻는 가벼운 요청을 먼저 보내고, 있을 때만 서버 함수를 부르게 했습니다. 이미지 주소는 유효 시간이 절반 이상 남으면 재사용하고, 프로필 사진은 더 작게 저장했습니다.',
+          result: '할 일이 없을 때의 확인 간격이 길어지고, 같은 이미지를 다시 받는 일이 줄었습니다.',
+          metrics: [
+            { label: '쉬는 작업 서버의 함수 호출', before: '1분마다', after: '10분마다', how: '코드에 설정한 간격' },
+            { label: '스토리 목록 갱신', before: '30초', after: '2분', how: '코드에 설정한 간격' },
+            { label: '프로필 사진 크기', before: '1080px', after: '640px', how: '저장할 때의 설정값' },
+          ],
+        },
+        {
+          title: '더빙 음성이 대사 구간보다 길면 만들 수 없던 문제',
+          problem: 'AI 음성이 대사 구간보다 1.15배 넘게 길면 오류가 나서, 사용자가 대사를 줄이거나 구간을 늘려야 했습니다.',
+          cause: '감정 표현을 살리려고 말 사이의 쉼을 그대로 두어, 긴 무음도 음성 길이에 포함됐습니다.',
+          decision: '구간에 맞으면 원래 쉼과 속도를 그대로 두고, 넘칠 때만 조정합니다. 지나치게 빨라지는 경우는 계속 거절합니다.',
+          action: '긴 무음을 먼저 줄이고, 그래도 길면 음높이는 유지한 채 속도만 맞추게 했습니다.',
+          result: '음성이 다음 대사를 침범하지 않고 정해진 구간 안에서 끝납니다. 이 동작은 자동 테스트로 확인합니다.',
+          metrics: [],
+        },
+      ],
+      retrospective:
+        '만들고 싶은 앱을 완성하는 것과 사람들이 들어오게 하는 것은 다른 문제였습니다. 다이어리나 게임은 혼자서도 즐길 수 있지만, SNS는 함께할 사람이 있어야 해서 새로운 사용자를 모으기가 어려웠습니다. 다음에는 기획할 때부터 처음 온 사용자의 진입장벽을 고려하겠습니다.',
     },
     {
       id: 'checkly',
@@ -262,6 +292,7 @@ export const content: Content = {
     {
       group: '제품과 도구',
       items: [
+        { name: 'React Native', evidence: 'iOS와 Android 앱 Inuna를 개발해 두 스토어에 출시했습니다.' },
         { name: 'Electron', evidence: 'macOS, Windows, Linux용 데스크톱 앱 Checkly를 만들었습니다.' },
         { name: 'Playwright', evidence: 'Checkly의 시나리오 실행 엔진과 Doxen의 브라우저 테스트에 썼습니다.' },
         { name: 'Node.js', evidence: '문서 사이트를 만드는 CLI Doxen을 npm에 배포했습니다.' },
