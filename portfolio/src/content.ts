@@ -63,12 +63,12 @@ export const content: Content = {
       id: 'react-migration',
       name: '아이템스카우트 React 전환',
       kind: '회사',
-      tagline: '스마트스토어 상품의 트렌드를 분석하고 예측하는 서비스를 Vue에서 React로 옮긴 프로젝트',
+      tagline: '네이버쇼핑 판매자를 위한 키워드 분석 서비스를 Vue에서 React로 옮긴 프로젝트',
       period: '핵심 기능 전환 약 2~3개월',
       team: '4인, 전환 이후 유지보수와 추가 개발은 2인',
       role: '프레임워크 전환 주도, 구조 설계, 차트 고도화',
       stack: ['Vue.js', 'React', 'TanStack Query', 'Chart.js'],
-      links: [],
+      links: [{ label: '아이템스카우트', url: 'https://itemscout.io' }],
       images: [],
       imageShape: 'wide',
       features: [],
@@ -101,7 +101,7 @@ export const content: Content = {
       brief: [
         '서로 얽혀 있던 Vue 컴포넌트를 클린 아키텍처 기반 FSD 구조로 다시 설계하고, 4인이 약 2~3개월 만에 핵심 기능 전환',
         'TanStack Query로 서버 데이터를 화면 코드에서 분리하고, 페이지 로딩과 빌드 속도 개선',
-        'DOM을 직접 조작하던 차트를 Chart.js로 바꾸고 데이터 처리와 시각화를 분리해, 데이터가 많아도 안정적으로 동작하도록 개선',
+        '느려지던 키워드 차트를 Chart.js로 바꾸고 데이터 처리와 시각화를 분리해, 대용량에서도 안정적으로 동작하도록 개선',
       ],
     },
     {
@@ -313,6 +313,40 @@ export const content: Content = {
         '흩어진 VS Code 창을 탭 하나로 합치는 확장 프로그램 개발. 검증한 VS Code 버전을 1개에서 9개로 확대',
       ],
     },
+    {
+      id: 'unmanned-store',
+      name: '박리다매 무인마켓',
+      kind: '개인',
+      tagline: '휴대폰 바코드 스캔과 웹으로 키오스크를 대신하고, 점장용 프로그램까지 묶은 무인 매장 서비스',
+      period: '2022.02 – 2022.06',
+      team: '개발 2, 디자인 1 (IT SHOW 2022 전시작)',
+      role: '키오스크 웹, 점장용 프로그램, 바코드 앱 공동 개발',
+      stack: ['React', 'Node.js', 'Kotlin', 'Java', 'Firebase'],
+      links: [{ label: 'GitHub', url: 'https://github.com/ph-1dnjs/ParkLee-unmanned-store' }],
+      images: [],
+      imageShape: 'wide',
+      features: [
+        '키오스크 웹에서 상품을 검색해 결제하고, 환불과 교환을 신청합니다.',
+        '안드로이드 앱으로 바코드를 찍으면 키오스크 웹의 장바구니에 담깁니다.',
+        '점장은 데스크톱 프로그램에서 재고와 고객, 매출 그래프를 관리합니다.',
+      ],
+      cases: [
+        {
+          title: '키오스크 기기 없이 휴대폰으로 계산하기',
+          problem: '작은 매장이 무인으로 운영하려면 키오스크를 사고 설치하고 유지하는 비용이 부담입니다.',
+          cause: '',
+          decision: '전용 기기 대신 누구나 가진 휴대폰과 웹 브라우저로 키오스크를 나눠 만들기로 했습니다.',
+          action:
+            'Kotlin 앱에서 ZXing으로 바코드를 읽어 보내고, React 웹은 서버에 주기적으로 물어 새로 찍은 상품을 장바구니에 표시하게 했습니다.',
+          result: '스캔부터 결제, 환불과 교환, 점장의 처리까지 웹, 앱, 데스크톱 프로그램이 하나로 이어지게 완성했습니다.',
+          metrics: [],
+        },
+      ],
+      retrospective: '',
+      brief: [
+        '키오스크 기기 대신 휴대폰 바코드 스캔과 웹으로 결제하는 서비스를 웹, 안드로이드 앱, 데스크톱 프로그램으로 개발',
+      ],
+    },
   ],
 
   // 최근 회사부터 적습니다.
@@ -337,19 +371,19 @@ export const content: Content = {
       company: '(주)문리버',
       title: '프론트엔드 챕터',
       period: '2022.12 – 2025.03',
-      about: '스마트스토어 상품의 트렌드를 분석하고 예측하는 서비스를 운영하는 회사입니다.',
+      about: '네이버쇼핑 판매자를 위한 키워드 분석 서비스 아이템스카우트를 운영하는 회사입니다.',
       achievements: [
         'Vue로 만든 아이템스카우트의 React 전환을 주도해, 4인이 약 2~3개월 만에 핵심 기능을 옮겼습니다.',
         '클린 아키텍처 기반의 FSD 구조를 설계해, 기능을 추가하고 새로 합류한 사람이 적응하기 쉽게 만들었습니다.',
-        '백오피스의 프론트엔드 전체를 설계하고 구현했습니다. 인증과 권한 검증을 라우팅에 두고 공통 컴포넌트로 화면을 정리했습니다.',
+        '흩어져 있던 운영 기능을 모은 백오피스의 프론트엔드를 혼자 설계하고 구현했습니다. 인증과 권한 검증을 라우팅에 두고 공통 컴포넌트로 화면을 정리했습니다.',
         'FCM으로 실시간 웹 알림을 도입하고, 사용자가 받을 알림을 고르는 설정을 만들었습니다.',
-        '지도 기반 모바일 앱의 초기 개발에서 카카오 로그인과 커스텀 지도 마커를 구현했습니다.',
+        'Flutter로 만든 지도 기반 모바일 앱의 초기 개발에서 카카오 로그인과 커스텀 지도 마커를 구현했습니다.',
       ],
       projects: ['react-migration'],
       extra: [
-        '백오피스 프론트엔드 전체를 설계하고 구현. 라우팅 기반 인증과 권한 검증, 공통 컴포넌트 구조 적용',
-        'FCM 기반 실시간 웹 알림과 사용자별 알림 설정 기능 개발',
-        '지도 기반 모바일 앱의 초기 개발에서 카카오 로그인과 커스텀 지도 마커 구현',
+        '흩어진 운영 기능을 모은 백오피스의 프론트엔드를 단독으로 설계하고 구현. 라우팅 기반 인증과 권한 검증 적용',
+        'FCM 기반 실시간 웹 푸시와 토큰 관리, 알림 설정을 개발해 사용자가 필요한 알림만 받도록 개선',
+        'Flutter 지도 기반 모바일 앱의 초기 개발에서 카카오 로그인과 토큰 관리, 커스텀 지도 마커 구현',
       ],
       scope: '',
     },
@@ -363,13 +397,16 @@ export const content: Content = {
         { name: 'TypeScript', evidence: 'Checkly를 TypeScript로 작성했습니다.' },
         { name: 'React', evidence: '문리버의 Vue 서비스를 React로 옮겼고, 파마리서치 B2B 플랫폼과 Checkly를 만들었습니다.' },
         { name: 'TanStack Query', evidence: 'React 전환과 Inuna에서 서버 데이터를 관리하는 데 썼습니다.' },
-        { name: 'Vue.js, Next.js, Flutter', evidence: '문리버에서 웹과 앱을 개발하는 데 썼습니다.' },
+        { name: 'Zustand', evidence: '전역 상태와 화면 상태를 나눠 관리하는 데 썼습니다.' },
+        { name: 'Tailwind CSS', evidence: '디자인 시스템과 반응형 화면을 만드는 데 썼습니다.' },
+        { name: 'Vue.js, Next.js', evidence: '문리버에서 웹 서비스를 개발하는 데 썼습니다.' },
       ],
     },
     {
       group: '제품과 도구',
       items: [
         { name: 'React Native', evidence: 'iOS와 Android 앱 Inuna를 개발해 두 스토어에 출시했습니다.' },
+        { name: 'Flutter', evidence: '문리버의 지도 기반 모바일 앱에서 BLoC 패턴으로 상태를 관리했습니다.' },
         { name: 'Electron', evidence: 'macOS, Windows, Linux용 데스크톱 앱 Checkly를 만들었습니다.' },
         { name: 'Playwright', evidence: 'Checkly의 시나리오 실행 엔진과 Doxen의 브라우저 테스트에 썼습니다.' },
         { name: 'Node.js', evidence: '문서 사이트를 만드는 CLI Doxen을 npm에 배포했습니다.' },
@@ -388,6 +425,8 @@ export const content: Content = {
       items: [
         { name: 'Storybook', evidence: 'Checkly의 색상, 글자, 간격, 아이콘 규칙과 공용 컴포넌트를 정리했습니다.' },
         { name: 'GitHub', evidence: '회사 프로젝트의 코드와 문서를 한 곳에서 관리하도록 통일했습니다.' },
+        { name: 'Figma, Notion, Slack', evidence: '디자이너, 백엔드 개발자와 화면 흐름과 API를 맞추는 데 씁니다.' },
+        { name: 'Swagger, Postman', evidence: 'REST API 명세를 확인하고 연동을 테스트하는 데 씁니다.' },
       ],
     },
   ],
@@ -408,11 +447,28 @@ export const content: Content = {
     },
   ],
 
-  education: [{ title: '마이스터고등학교 졸업', period: '', detail: '' }],
+  // 수상, 교육처럼 경력 밖에서 한 일
+  activities: [
+    {
+      title: '항해99 플러스 프론트엔드 5기 수료',
+      period: '2025.03 – 2025.06',
+      detail: '클린 코드, 테스트, 성능 개선을 깊이 있게 배우고 동료 개발자와 협업하며 공유했습니다.',
+    },
+    {
+      title: 'STAC 2021 생활정보부문 우수상',
+      period: '2021',
+      detail: '단체 여행에서 위치와 일정을 지도로 공유해 안전 관리와 소통을 돕는 앱을 기획했습니다.',
+    },
+  ],
+
+  education: [{ title: '마이스터고등학교 졸업', period: '2020.03 – 2023.02', detail: '뉴미디어소프트웨어과' }],
 
   contact: {
     message: '함께 만들고 싶은 것이 있다면 편하게 연락해 주세요.',
     email: 'unana.dev@gmail.com',
-    links: [{ label: 'GitHub', url: 'https://github.com/ph-1dnjs' }],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/ph-1dnjs' },
+      { label: '블로그', url: 'https://velog.io/@hyphen_' },
+    ],
   },
 }

@@ -204,7 +204,7 @@ export const Career = () => (
           </div>
         </li>
       ))}
-      {content.education.map((e, i) => (
+      {[...content.activities, ...content.education].map((e, i) => (
         <li key={`e${i}`}>
           <p className="when">
             <T v={e.period} />

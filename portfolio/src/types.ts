@@ -82,6 +82,7 @@ export type Content = {
   jobs: Job[]
   skills: { group: string; items: { name: Text; evidence: Text }[] }[]
   principles: { title: Text; body: Text }[]
+  activities: { title: Text; period: Text; detail: Text }[]
   education: { title: Text; period: Text; detail: Text }[]
   contact: { message: string; email: Text; links: Link[] }
 }
