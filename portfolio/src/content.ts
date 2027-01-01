@@ -1,11 +1,10 @@
 /*
  * 포트폴리오의 모든 내용이 이 파일에 있습니다. 작성법은 ../GUIDE.md를 보세요.
  *
- *   todo('안내')  → 실제 문장('...')으로 바꾸면 됩니다.
  *   ''            → 그 항목을 화면에서 숨깁니다.
  *   []            → 그 묶음 전체를 숨깁니다.
  */
-import { type Content, todo } from './types.ts'
+import type { Content } from './types.ts'
 
 export const content: Content = {
   profile: {
@@ -32,8 +31,8 @@ export const content: Content = {
       name: '파마리서치 B2B 플랫폼',
       kind: '회사',
       tagline: '파마리서치의 기업 고객용 플랫폼 사이트와 이를 운영하는 백오피스 2개를 구축한 프로젝트',
-      period: todo('YYYY.MM – YYYY.MM'),
-      team: todo('예: 프론트엔드 2, 백엔드 3, 디자이너 1'),
+      period: '2025.08 – 진행 중',
+      team: '프론트엔드 2, 백엔드 2, 디자이너 1, 기획자 1',
       role: '1차 구축 PL, 2차부터 메인 프론트엔드',
       stack: ['React', 'Vite'],
       links: [],
@@ -58,11 +57,11 @@ export const content: Content = {
     },
     {
       id: 'react-migration',
-      name: '상품 분석 서비스 React 전환',
+      name: '아이템스카우트 React 전환',
       kind: '회사',
       tagline: '스마트스토어 상품의 트렌드를 분석하고 예측하는 서비스를 Vue에서 React로 옮긴 프로젝트',
-      period: todo('YYYY.MM – YYYY.MM (문리버 재직 2022.12 – 2025.03 중)'),
-      team: todo('예: 프론트엔드 3, 백엔드 2'),
+      period: '핵심 기능 전환 약 2~3개월 (문리버 재직 중)',
+      team: '4인, 전환 이후 유지보수와 추가 개발은 2인',
       role: '프레임워크 전환 주도, 구조 설계, 차트 고도화',
       stack: ['Vue.js', 'React', 'TanStack Query', 'Chart.js'],
       links: [],
@@ -81,7 +80,7 @@ export const content: Content = {
           action:
             '클린 아키텍처를 바탕으로 FSD 구조를 설계해 기능별 경계를 나눴습니다. 서버에서 받는 데이터는 TanStack Query로 관리해 화면 코드에서 분리했습니다.',
           result:
-            '페이지 로딩과 빌드 속도가 약 40% 개선되고, 새 기능 개발 생산성은 약 30% 높아졌습니다. 새로 합류한 사람의 온보딩 기간도 약 25% 줄었습니다.',
+            '네 명이 약 2~3개월 만에 핵심 기능을 옮겼습니다. 페이지 로딩과 빌드 속도가 약 40% 개선되고, 새 기능 개발 생산성은 약 30% 높아졌습니다. 새로 합류한 사람의 온보딩 기간도 약 25% 줄었습니다.',
           metrics: [],
         },
         {
