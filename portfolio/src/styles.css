@@ -104,7 +104,7 @@ svg { display: block; flex: none; }
 }
 
 /* 데스크탑 */
-.desktop { position: fixed; inset: 0; overflow: hidden; background: #8a3fc4 url('./wallpaper.jpg') center / cover; font-size: 15px; line-height: 1.6; }
+.desktop { position: fixed; inset: 0; overflow: hidden; background: #9a5fcf url('./wallpaper.jpg') center / cover; font-size: 15px; line-height: 1.6; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes drop { from { opacity: 0; transform: translateY(-30px); } }
 @keyframes rise { from { transform: translateY(100px); } }
