@@ -1,15 +1,59 @@
 import { useEffect } from 'react'
 import { content } from './content.ts'
 import { BackArrow, DoorGlyph, SaveGlyph } from './icons.tsx'
-import { has } from './types.ts'
-import { Links, Metrics, Rows, T, Tags, textRow } from './ui.tsx'
+import { has, isTodo, type Project, type Text } from './types.ts'
+import { Links, T } from './ui.tsx'
+
+const Lines = ({ items }: { items: Text[] }) => (
+  <ul className="lines">
+    {items.filter(has).map((v, i) => (
+      <li key={i}>
+        <T v={v} />
+      </li>
+    ))}
+  </ul>
+)
+
+/** 쉼표로 이은 한 줄. 태그보다 짧고, 이력서를 읽는 프로그램도 그대로 읽습니다. */
+const plain = (items: Text[]) =>
+  items
+    .filter(has)
+    .map((v) => (isTodo(v) ? v.todo : v))
+    .join(', ')
+
+const ProjectBrief = ({ p }: { p: Project }) => (
+  <div className="brief">
+    <div className="title">
+      <h4>
+        <T v={p.name} />
+      </h4>
+      <span>
+        <T v={p.period} />
+      </span>
+    </div>
+    <p className="meta">
+      {[p.role, p.team].filter(has).map((v, i) => (
+        <span key={i}>
+          <T v={v} />
+        </span>
+      ))}
+    </p>
+    <Lines items={p.brief} />
+    {p.stack.length > 0 && <p className="stack">기술: {plain(p.stack)}</p>}
+    {p.links.length > 0 && <Links links={p.links} />}
+  </div>
+)
 
 /**
- * 같은 내용을 한 줄기로 읽는 화면. 인쇄하면 제출용 PDF가 됩니다.
+ * 제출용 이력서. 경력을 앞에 두고 프로젝트마다 핵심 세 줄만 싣습니다. 자세한 사례는 맥북 화면에 있습니다.
+ * 인쇄하면 제출용 PDF가 됩니다.
  * 맥북에서 열었으면 맥북으로 돌아가고, 바로 들어왔으면 첫 화면으로 나갑니다.
  */
 export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => void }) => {
   const { profile, projects, jobs, skills, education, contact } = content
+  const total = profile.facts.find((f) => f.label === '경력')?.value
+  const atWork = new Set(jobs.flatMap((j) => j.projects))
+  const personal = projects.filter((p) => !atWork.has(p.id) && p.brief.length > 0)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
@@ -30,73 +74,67 @@ export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => 
         <header>
           <h1>{profile.name}</h1>
           <p className="lead">{profile.role}</p>
-          {has(contact.email) && (
-            <p>
-              <T v={contact.email} />
-            </p>
-          )}
-          <Links links={contact.links} />
-          <ul className="lines">
-            {profile.summary.filter(has).map((s, i) => (
-              <li key={i}>
-                <T v={s} />
-              </li>
+          <div className="links">
+            {has(contact.email) &&
+              (isTodo(contact.email) ? <T v={contact.email} /> : <a href={`mailto:${contact.email}`}>{contact.email}</a>)}
+            {contact.links.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                {l.url.replace(/^https?:\/\//, '')}
+              </a>
             ))}
-          </ul>
+          </div>
+          <Lines items={profile.summary} />
         </header>
 
         {jobs.length > 0 && (
           <section>
-            <h2>경력</h2>
-            {jobs.map((j, i) => (
-              <div className="entry" key={i}>
-                <h3>
-                  <T v={j.company} />
-                </h3>
-                <p className="meta">
-                  <T v={j.title} /> · <T v={j.period} />
-                </p>
-                <ul className="lines">
-                  {j.achievements.filter(has).map((a, k) => (
-                    <li key={k}>
-                      <T v={a} />
-                    </li>
+            <h2>
+              경력{' '}
+              {total && has(total) && (
+                <small>
+                  <T v={total} />
+                </small>
+              )}
+            </h2>
+            {jobs.map((j, i) => {
+              const mine = projects.filter((p) => j.projects.includes(p.id) && p.brief.length > 0)
+              return (
+                <div className="entry" key={i}>
+                  <div className="title">
+                    <h3>
+                      <T v={j.company} />
+                    </h3>
+                    <span>
+                      <T v={j.period} />
+                    </span>
+                  </div>
+                  <p className="meta">
+                    {[j.title, j.about].filter(has).map((v, k) => (
+                      <span key={k}>
+                        <T v={v} />
+                      </span>
+                    ))}
+                  </p>
+                  {mine.map((p) => (
+                    <ProjectBrief key={p.id} p={p} />
                   ))}
-                </ul>
-              </div>
-            ))}
+                  {j.extra.length > 0 && (
+                    <div className="brief">
+                      <h4>그 외</h4>
+                      <Lines items={j.extra} />
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </section>
         )}
 
-        {projects.length > 0 && (
+        {personal.length > 0 && (
           <section>
-            <h2>프로젝트</h2>
-            {projects.map((p) => (
-              <div className="entry" key={p.id}>
-                <h3>
-                  <T v={p.name} />
-                </h3>
-                <p>
-                  <T v={p.tagline} />
-                </p>
-                <Rows
-                  rows={[
-                    textRow('기간', p.period),
-                    textRow('역할', p.role),
-                    { label: '기술', value: <Tags items={p.stack} />, show: p.stack.length > 0 },
-                  ]}
-                />
-                {p.cases.map((c, i) => (
-                  <div className="brief" key={i}>
-                    <h4>
-                      <T v={c.title} />
-                    </h4>
-                    <Rows rows={[textRow('문제', c.problem), textRow('해결', c.action), textRow('결과', c.result)]} />
-                    <Metrics items={c.metrics} />
-                  </div>
-                ))}
-                <Links links={p.links} />
-              </div>
+            <h2>개인 프로젝트</h2>
+            {personal.map((p) => (
+              <ProjectBrief key={p.id} p={p} />
             ))}
           </section>
         )}
@@ -104,13 +142,16 @@ export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => 
         {skills.length > 0 && (
           <section>
             <h2>기술</h2>
-            <Rows
-              rows={skills.map((g) => ({
-                label: g.group,
-                value: <Tags items={g.items.map((s) => s.name)} />,
-                show: g.items.length > 0,
-              }))}
-            />
+            <dl className="rows">
+              {skills
+                .filter((g) => g.items.length > 0)
+                .map((g) => (
+                  <div key={g.group}>
+                    <dt>{g.group}</dt>
+                    <dd>{plain(g.items.map((s) => s.name))}</dd>
+                  </div>
+                ))}
+            </dl>
           </section>
         )}
 
@@ -119,12 +160,14 @@ export const Resume = ({ fromMac, onLeave }: { fromMac: boolean; onLeave: () => 
             <h2>학력</h2>
             {education.map((e, i) => (
               <div className="entry" key={i}>
-                <h3>
-                  <T v={e.title} />
-                </h3>
-                <p className="meta">
-                  <T v={e.period} />
-                </p>
+                <div className="title">
+                  <h3>
+                    <T v={e.title} />
+                  </h3>
+                  <span>
+                    <T v={e.period} />
+                  </span>
+                </div>
                 {has(e.detail) && (
                   <p>
                     <T v={e.detail} />

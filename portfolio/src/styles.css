@@ -361,6 +361,16 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
 .brief { margin-top: 18px; }
 .brief h4 { font-size: 17px; }
 
+.resume h2 small { margin-left: 6px; color: var(--soft); font-size: 15px; font-weight: 500; }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.title > span, .stack { color: var(--soft); }
+.resume .meta span + span::before { content: '·'; margin: 0 7px; }
+.resume .brief .lines { margin: 8px 0 0; }
+.resume .stack { margin-top: 8px; }
+.resume section > .brief + .brief { padding-top: 18px; border-top: 1px solid var(--line); }
+.resume dl.rows { margin-top: 12px; }
+.resume dl.rows > div:first-child { border-top: 0; }
+
 /* 휴대폰: 창은 화면을 채우고, 글은 크게, 누르는 곳은 44px 이상으로 둡니다. */
 @media screen and (max-width: 760px), screen and (max-height: 500px) {
   .desktop { font-size: 16px; line-height: 1.65; }
@@ -452,13 +462,26 @@ main.resume { position: relative; padding: 40px 16px 60px; animation: fade .5s; 
 }
 
 @media print {
-  @page { size: A4; margin: 16mm 15mm; }
-  body { background: #fff; font-size: 10.5pt; line-height: 1.5; print-color-adjust: exact; }
+  @page { size: A4; margin: 13mm 14mm; }
+  body { background: #fff; font-size: 10pt; line-height: 1.5; print-color-adjust: exact; }
   .aside { display: none; }
   main.resume, .resume article { padding: 0; max-width: none; box-shadow: none; }
-  .resume section { margin-top: 24px; }
-  .entry { padding: 12px 0; }
-  .links { margin-top: 8px; }
+  .resume h1 { font-size: 24pt; }
+  .resume h2 { padding-bottom: 4px; font-size: 13pt; border-bottom-width: 1.5px; }
+  .resume h2 small, .lead { font-size: 10pt; }
+  .entry h3 { font-size: 12pt; }
+  .title > span { font-size: 9.5pt; }
+  .brief h4 { font-size: 10.5pt; }
+  .resume section { margin-top: 16px; }
+  .entry { padding: 9px 0; }
+  .brief { margin-top: 9px; }
+  .resume section > .brief + .brief { padding-top: 9px; }
+  .resume .lines { margin: 9px 0 0; gap: 3px; }
+  .resume .brief .lines, .resume .stack { margin-top: 4px; }
+  .resume dl.rows { margin-top: 4px; }
+  .resume .rows > div { padding-block: 3px; }
+  .links { margin-top: 3px; }
+  .brief { break-inside: avoid; }
   .links a { min-height: 0; }
   .metrics > div { background: none; border: 1px solid #0005; }
   h2, h3, h4 { break-after: avoid; }

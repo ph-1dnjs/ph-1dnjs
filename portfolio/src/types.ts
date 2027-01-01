@@ -48,6 +48,8 @@ export type Project = {
   features: string[]
   cases: Case[]
   retrospective: Text
+  /** 이력서에 넣을 핵심 세 줄 이내. []이면 이력서에서 빠집니다. */
+  brief: Text[]
 }
 
 export type Job = {
@@ -57,6 +59,10 @@ export type Job = {
   about: Text
   /** 성과 문장. "무엇을 해서 → 무엇이 얼마나 바뀌었다" */
   achievements: Text[]
+  /** 이력서에서 이 회사 아래에 넣을 프로젝트 id */
+  projects: string[]
+  /** 이력서에서 위 프로젝트에 속하지 않는 성과. 세 줄 이내. */
+  extra: Text[]
   /** 이직 사유가 아니라, 이 회사에서 맡은 범위의 변화 */
   scope: Text
 }

@@ -22,6 +22,9 @@ for (const [i, p] of content.projects.entries()) {
     if (!existsSync(new URL(`../public/${img.src}`, import.meta.url))) errors.push(`projects[${i}].images: public/${img.src} 파일이 없습니다.`)
 }
 
+for (const j of content.jobs)
+  for (const id of j.projects) if (!ids.includes(id)) errors.push(`jobs의 projects "${id}": 그런 프로젝트 id가 없습니다.`)
+
 if (todos.length) console.log(`채울 곳 ${todos.length}개\n\n  - ${todos.join('\n  - ')}\n`)
 if (errors.length) console.error(`오류 ${errors.length}개\n\n  - ${errors.join('\n  - ')}\n`)
 if (!todos.length && !errors.length) console.log('모두 채웠습니다. 배포할 수 있습니다.')
